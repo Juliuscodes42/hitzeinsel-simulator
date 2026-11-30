@@ -1,0 +1,644 @@
+/* ---------- Farben und Grundwerte ---------- */
+
+:root {
+  --hintergrund: #f6f4ef;
+  --flaeche: #ffffff;
+  --flaeche-leise: #efece4;
+  --text: #1d1f22;
+  --text-leise: #5d6066;
+  --linie: #dedad0;
+  --akzent: #1f5f8b;
+  --akzent-text: #ffffff;
+  --hitze: #d2481f;
+  --hitze-leise: rgb(210 72 31 / 0.14);
+  --kaelte: #2b6cb0;
+  --kaelte-leise: rgb(43 108 176 / 0.12);
+  --ziel: #8a8f98;
+  --gemessen: #3a3d42;
+  --radius: 0.9rem;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--hintergrund);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #121416;
+    --flaeche: #1b1e21;
+    --flaeche-leise: #24282c;
+    --text: #eceae5;
+    --text-leise: #a5a9ae;
+    --linie: #31363b;
+    --akzent: #6cb2e4;
+    --akzent-text: #0d1720;
+    --hitze: #f2794f;
+    --hitze-leise: rgb(242 121 79 / 0.16);
+    --kaelte: #7fb2ec;
+    --kaelte-leise: rgb(127 178 236 / 0.14);
+    --ziel: #7d838b;
+    --gemessen: #d3d5d8;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--hintergrund);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--akzent);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Seite ---------- */
+
+.page {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+.hero {
+  padding: 3rem 0 2rem;
+}
+
+.kicker {
+  color: var(--text-leise);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-top: 0.3rem;
+}
+
+.lead {
+  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+  margin-top: 0.75rem;
+  max-width: 38rem;
+}
+
+.claim {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--hitze);
+}
+
+main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.step {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.step h2 {
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--flaeche);
+  font-size: 0.95rem;
+  flex: none;
+}
+
+.hint {
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
+.error {
+  color: var(--hitze);
+  font-weight: 600;
+}
+
+/* ---------- Auswahlknöpfe ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  border: 1px solid var(--linie);
+  background: var(--flaeche-leise);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+
+.chip[aria-checked='true'] {
+  background: var(--text);
+  color: var(--flaeche);
+  border-color: var(--text);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 28rem;
+}
+
+.search input,
+.age input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.5rem;
+  background: var(--flaeche);
+}
+
+.search button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--akzent);
+  color: var(--akzent-text);
+  cursor: pointer;
+}
+
+.hits {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.hits button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--linie);
+  background: var(--flaeche-leise);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.hits span {
+  color: var(--text-leise);
+  font-size: 0.85rem;
+}
+
+.city-picker {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ---------- Stufen ---------- */
+
+.world-picker {
+  display: grid;
+  gap: 1rem;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.level {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  text-align: left;
+  border: 2px solid var(--linie);
+  background: var(--flaeche-leise);
+  border-radius: var(--radius);
+  padding: 0.9rem;
+  cursor: pointer;
+}
+
+.level[aria-checked='true'] {
+  border-color: var(--akzent);
+  background: var(--flaeche);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--akzent) 20%, transparent);
+}
+
+.level-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.level-text {
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+.level-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.fold {
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+}
+
+.fold summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.fold-note {
+  color: var(--text-leise);
+  font-weight: 400;
+}
+
+.fold-body {
+  padding: 0 1rem 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.sector {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.75rem;
+  background: var(--flaeche-leise);
+  border-radius: 0.6rem;
+}
+
+.sector-name {
+  font-weight: 600;
+}
+
+.sector-share {
+  color: var(--text-leise);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.sector-measure {
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.sector select {
+  margin-top: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+/* ---------- Erde ---------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fact {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--flaeche-leise);
+}
+
+.fact-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-label {
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.charts {
+  display: grid;
+  gap: 1rem;
+}
+
+.chart {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart figcaption {
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.chart .grid {
+  stroke: var(--linie);
+  stroke-width: 1;
+}
+
+.chart .zero {
+  stroke: var(--text-leise);
+  stroke-width: 1;
+}
+
+.chart .axis {
+  fill: var(--text-leise);
+  font-size: 12px;
+}
+
+.chart .goal {
+  stroke: var(--ziel);
+  stroke-dasharray: 2 4;
+}
+
+.chart .goal-label {
+  fill: var(--ziel);
+  font-size: 11px;
+}
+
+.chart .today {
+  stroke: var(--text-leise);
+  stroke-dasharray: 3 3;
+}
+
+.chart .observed {
+  fill: none;
+  stroke: var(--gemessen);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.chart .observed-smooth {
+  fill: none;
+  stroke: var(--gemessen);
+  stroke-width: 2.5;
+}
+
+.chart .reference {
+  fill: none;
+  stroke: var(--text-leise);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.chart .band {
+  fill: var(--hitze-leise);
+}
+
+.chart .projection {
+  fill: none;
+  stroke: var(--hitze);
+  stroke-width: 3;
+}
+
+.chart .projection-dot {
+  fill: var(--hitze);
+}
+
+.chart .emission-area {
+  fill: var(--hitze-leise);
+}
+
+.chart .emission-line {
+  fill: none;
+  stroke: var(--hitze);
+  stroke-width: 2.5;
+}
+
+.chart .neutral-dot {
+  fill: var(--akzent);
+}
+
+.chart .neutral-label {
+  fill: var(--akzent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Stadt ---------- */
+
+.horizon {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.age {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.age input {
+  flex: 0 0 5rem;
+}
+
+.messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.message {
+  border-left: 4px solid var(--hitze);
+  background: var(--flaeche-leise);
+  border-radius: 0 0.6rem 0.6rem 0;
+  padding: 0.8rem 1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.message h3 {
+  font-size: 1.05rem;
+}
+
+.message p {
+  font-size: 0.92rem;
+  color: var(--text-leise);
+}
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem;
+}
+
+.season {
+  border-radius: var(--radius);
+  padding: 1rem;
+  min-width: 0;
+}
+
+.season-summer {
+  background: var(--hitze-leise);
+}
+
+.season-winter {
+  background: var(--kaelte-leise);
+}
+
+.season h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.season-summer h3 {
+  color: var(--hitze);
+}
+
+.season-winter h3 {
+  color: var(--kaelte);
+}
+
+.season table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.season td,
+.season thead th {
+  white-space: nowrap;
+}
+
+.season th,
+.season td {
+  padding: 0.45rem 0.3rem;
+  text-align: right;
+  vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.season thead th {
+  font-size: 0.8rem;
+  color: var(--text-leise);
+  font-weight: 600;
+}
+
+.season tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.row-hint {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--text-leise);
+}
+
+.season .future strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.season .range {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-leise);
+}
+
+/* ---------- Methode ---------- */
+
+.method {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sources {
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.footer {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+@media (max-width: 30rem) {
+  .step {
+    padding: 1rem;
+  }
+
+  .season th,
+  .season td {
+    padding: 0.4rem 0.15rem;
+  }
+}

@@ -1,7 +1,12 @@
-# Hitzeinsel-Simulator
+# Wozu Zukunft? – Das Klima deiner Stadt
 
-Interaktive Web-App zur Simulation urbaner Hitzeinseln und von
-Schwammstadt-Maßnahmen. Ein Jugend forscht-Projekt (Wettbewerbsrunde 2027).
+Web-App, die zeigt, wie Sommer und Winter in einer deutschen Stadt um 2050 und 2100
+werden – je nachdem, wie stark die Welt das Klima schützt. Ein Jugend forscht-Projekt
+(Wettbewerbsrunde 2027, Motto „Wozu Zukunft? Finde deine Antwort“).
+
+Die Startseite (`index.html`) ist die neue Klima-Zukunft-App. Die frühere App, der
+Hitzeinsel-Simulator für Stadtviertel, liegt unter `stadtplanung.html`.
+Idee und Bauplan: `docs/ideas/klima-zukunft.md`.
 
 ## Starten
 
@@ -17,7 +22,13 @@ deaktiviert sind, stattdessen `npm.cmd test` bzw. `npm.cmd run dev` verwenden.
 
 | Ordner | Inhalt |
 |---|---|
-| `src/model` | Physik-Modell, unabhängig von der Oberfläche |
+| `src/zukunft/model` | Klima-Zukunft: Bereiche → Emissionen → Erwärmung → Stadt, mit Tests |
+| `src/zukunft/components` | Oberfläche der Klima-Zukunft-App |
+| `src/zukunft/data` | Globale Temperatur (HadCRUT5), DWD-Jahreszeiten, SSP-Prüfdaten, Städtesuche |
+| `public/klima` | Tägliches Wetter 1940–2024 der Beispielstädte (ERA5 über Open-Meteo) |
+| `scripts/build-klima-daten.py` | Erzeugt globale Temperatur, DWD-Reihen und SSP-Prüfdaten neu |
+| `scripts/build-klima-staedte.py` | Lädt das Wetter der Beispielstädte neu |
+| `src/model` | Hitzeinsel-Simulator: Physik-Modell, unabhängig von der Oberfläche |
 | `src/components` | Bausteine der Oberfläche |
 | `src/data` | Materialwerte mit Quellen, Beispielorte |
 | `docs/dokumentation.md` | Ausführliche Projektdokumentation im Aufbau einer Jugend-forscht-Arbeit |
