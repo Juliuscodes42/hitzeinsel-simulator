@@ -1,0 +1,482 @@
+<meta charset="utf-8">
+<title>Wozu Zukunft Designvorschau</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;600;700&family=Manrope:wght@400;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+/* VOICE everyday, a design review for a school team
+   IDEA a contact sheet of real phone screens, like a photo editor laying out prints
+   PICTURE the phones themselves, with the real photos and real Berlin numbers
+   COLOUR page neutral (white / near-black); each motif brings its own accent
+   TYPE page in Inter Tight; variants: Fraunces+Nunito Sans, Instrument Serif+Manrope, Anton+Archivo
+   LAYOUT laptop: three phones in a row, then desktop frame; phone: phones scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1110);--ink:light-dark(#121614,#eef1ee);--mut:light-dark(#5b625e,#a3aba6);--line:light-dark(#e2e5e3,#2a302d);--panel:light-dark(#f4f5f4,#171b19);--acc:#2f6b3a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Inter Tight',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+h2.sec{font-size:clamp(26px,3.2vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{font-size:17px;max-width:66ch;color:var(--mut);margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+.bar .wrap{display:flex;gap:10px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.bar b{font-weight:600;white-space:nowrap;color:var(--mut);font-size:14px;flex:0 0 auto}
+.bar .tb{flex:0 0 auto}
+.tb{font:600 14px 'Inter Tight',sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;white-space:nowrap;cursor:pointer;min-height:40px}
+.tb:hover{border-color:var(--mut)}
+.tb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb.rnd{margin-left:auto}
+.tb:focus-visible,.lvb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px;margin-top:22px}
+.cell{scroll-snap-align:start;flex:0 0 auto;display:flex;flex-direction:column;gap:10px;width:300px}
+.cell h3{margin:0;font-size:17px;letter-spacing:-.01em}
+.cell p{margin:0;font-size:14px;color:var(--mut)}
+@media(min-width:1040px){.row.three{justify-content:space-between}}
+.phone{width:300px;height:640px;border-radius:46px;padding:9px;background:#0b0b0b;box-shadow:0 0 0 1px #2b2b2b inset}
+.scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:38px;background:#000;color:#fff;font-size:15px;line-height:1.4;isolation:isolate}
+.ph{position:absolute;inset:0;z-index:0}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.ph img.c{opacity:0;transition:opacity .9s ease}
+.ph img.c.on{opacity:1}
+.sb{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;padding:15px 28px 0;font:700 12px/1 'Inter Tight',sans-serif;pointer-events:none}
+.sb i{font-style:normal;letter-spacing:2px}
+.ink .sb{color:#111}
+.cap{font-size:10.5px;opacity:.85;line-height:1.3}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--mut);font-size:14px}
+.legend span{display:flex;gap:8px;align-items:center}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid var(--line)}
+/* motive */
+.motive{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:20px;margin-top:22px}
+.mot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
+.mot[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;height:150px}
+.pair figure{margin:0;position:relative}
+.pair img{width:100%;height:100%;object-fit:cover;display:block}
+.pair figcaption{position:absolute;left:8px;bottom:8px;font:700 12px 'Inter Tight',sans-serif;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:3px 7px}
+.mot .tx{padding:14px 16px 16px}
+.mot h3{margin:0 0 4px;font-size:19px;line-height:1.2;letter-spacing:-.01em}
+.mot p{margin:0;font-size:14px;color:var(--mut)}
+.mot .nm{font-weight:700;color:var(--ink);font-size:14px;margin-bottom:6px}
+/* variant header */
+.vh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.vh .fonts{display:flex;flex-direction:column;gap:6px;border-left:1px solid var(--line);padding-left:20px}
+.vh .fonts span{font-size:14px;color:var(--mut)}
+.f1{font-size:30px;line-height:1.1}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.pros li::before{content:"+ ";color:var(--acc);font-weight:700}
+.pros li.minus::before{content:"– ";color:var(--mut)}
+@media(max-width:760px){.vh{grid-template-columns:1fr}.vh .fonts{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}.pros{grid-template-columns:1fr}}
+/* desktop frame */
+.desk{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;max-width:1000px}
+.chrome{display:flex;gap:7px;align-items:center;height:30px;padding:0 12px;background:light-dark(#e9ebea,#1d2220)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:light-dark(#c9cdcb,#3a413d)}
+.chrome span{margin-left:12px;font-size:12px;color:var(--mut);background:var(--bg);border-radius:6px;padding:2px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dv{position:relative;aspect-ratio:16/10;overflow:hidden}
+.dv .scr{position:absolute;left:0;top:0;width:1280px;height:800px;border-radius:0;transform-origin:0 0;font-size:17px}
+.cmp{overflow-x:auto;margin-top:20px}
+.cmp table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-size:14px;color:var(--mut);font-weight:600}
+.credits{columns:2 320px;column-gap:32px;font-size:14px;color:var(--mut);margin-top:14px;padding:0;list-style:none}
+.credits li{break-inside:avoid;margin-bottom:10px}
+.credits a{color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+
+/* ===== Variante A: Lichtung ===== */
+.A{font-family:'Nunito Sans',sans-serif}
+.A .wm,.A h2,.A .big,.A h4{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.01em;margin:0}
+.A .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.5))}
+.A .glass{background:rgba(18,22,20,.3);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.3);border-radius:24px}
+.A .wm{position:absolute;top:46px;left:24px;font-size:18px;z-index:3}
+.A .info{position:absolute;top:42px;right:18px;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px 'Fraunces',serif}
+.A .start{position:absolute;left:12px;right:12px;bottom:14px;padding:20px 18px 16px;z-index:3}
+.A .start h2{font-size:29px;line-height:1.08;margin-bottom:8px}
+.A .start p{margin:0 0 16px;font-size:15px;opacity:.92}
+.A .go{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;font-weight:800;font-size:14.5px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#111}
+.A .go b{width:38px;height:38px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;font-size:18px}
+.A .cr{position:absolute;right:16px;top:74px;z-index:3;text-align:right;max-width:60%}
+.A.blur .ph img{filter:blur(18px) brightness(.72);transform:scale(1.2)}
+.A .prog{position:absolute;top:48px;left:22px;right:22px;display:flex;gap:6px;z-index:3}
+.A .prog span{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.A .prog span.on{background:#fff}
+.A .q{position:absolute;left:12px;right:12px;top:76px;bottom:14px;padding:22px 18px;display:flex;flex-direction:column;gap:12px;z-index:3}
+.A .k{font-size:13px;opacity:.8;font-weight:600}
+.A .q h2{font-size:30px;line-height:1.05}
+.A .q p{margin:0;font-size:14.5px;opacity:.9}
+.A .field{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:13px 14px;font-size:16px}
+.A .field em{font-style:normal;opacity:.75}
+.A .chips{display:flex;flex-wrap:wrap;gap:8px}
+.A .chip{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600}
+.A .hint{font-size:13px;opacity:.75;margin-top:auto}
+.A .pth{border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:12px 14px}
+.A .pth .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.A .pth .hd i{font-style:normal;opacity:.7;font-size:18px}
+.A .pth.open{background:rgba(255,255,255,.94);color:#151515;border-color:transparent}
+.A .pth.open p{color:#444;opacity:1;margin:8px 0 10px;font-size:13.5px}
+.A .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.A .facts div{background:#f1f3f1;border-radius:12px;padding:8px 10px;font-size:12px;color:#555}
+.A .facts strong{display:block;font:600 22px/1.1 'Fraunces',serif;color:#111}
+.A .rtop{position:absolute;left:20px;right:20px;top:58px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.A .pill{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.A .big{font-size:58px;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.A .rtop .u{font-weight:700;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.A .sheet{position:absolute;left:0;right:0;bottom:0;top:46%;z-index:3;border-radius:26px 26px 0 0;background:rgba(250,251,250,.86);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);color:#141414;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.A .sheet .capr{font-size:11px;color:#666}
+.A .lvs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+.A .lvb{flex:0 0 auto;font:700 12.5px 'Nunito Sans',sans-serif;border:1px solid #cfd4d1;background:#fff;color:#222;border-radius:999px;padding:7px 11px;cursor:pointer}
+.A .lvb[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.A .msg{border-left:3px solid var(--t);padding:2px 0 2px 10px}
+.A .msg h4{font-size:18px;line-height:1.15}
+.A .msg p{margin:2px 0 0;font-size:13px;color:#4a4a4a}
+.dv .A .wm{top:34px;left:48px;font-size:24px}
+.dv .A .info{top:28px;right:44px;width:auto;height:auto;padding:9px 16px;border-radius:999px;font:700 15px 'Nunito Sans',sans-serif}
+.dv .A .start{left:48px;bottom:48px;right:auto;width:600px;padding:34px 34px 28px}
+.dv .A .start h2{font-size:54px}
+.dv .A .start p{font-size:19px;margin-bottom:24px}
+.dv .A .go{width:340px;font-size:17px}
+.dv .A .cr{top:auto;bottom:22px;right:44px}
+
+/* ===== Variante B: Reportage ===== */
+.B{background:#fff;color:#161616;font-family:'Manrope',sans-serif}
+.B .se{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-.005em}
+.B .ph{bottom:auto;height:52%}
+.B .wm{font:800 13px 'Manrope',sans-serif;color:var(--t)}
+.B .cr{position:absolute;top:52%;left:20px;right:20px;padding-top:7px;color:#777}
+.B .body{position:absolute;left:20px;right:20px;top:calc(52% + 34px);bottom:18px;display:flex;flex-direction:column;gap:8px}
+.B .body h2{font-size:34px;line-height:1.02;margin:0}
+.B .body p{margin:0;color:#444;font-size:14.5px}
+.B .body .btn{margin-top:auto}
+.B .btn{background:#151515;color:#fff;border-radius:8px;padding:14px 16px;font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.B .bandp{position:absolute;left:0;right:0;top:0;height:112px}
+.B .bandp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.B .prog{position:absolute;left:20px;right:20px;top:96px;display:flex;gap:5px;z-index:2}
+.B .prog span{flex:1;height:3px;background:rgba(255,255,255,.55)}
+.B .prog span.on{background:#fff}
+.B .q{position:absolute;left:20px;right:20px;top:130px;bottom:18px;display:flex;flex-direction:column;gap:10px}
+.B .k{font-size:12.5px;font-weight:800;color:var(--t)}
+.B .q h2{font-size:38px;line-height:1;margin:0}
+.B .q p{margin:0;color:#4a4a4a;font-size:14.5px}
+.B .field{border-bottom:2px solid #151515;padding:12px 0 8px;font:italic 22px 'Instrument Serif',serif;color:#8a8a8a;display:flex;justify-content:space-between;align-items:end}
+.B .field b{font:700 12px 'Manrope',sans-serif;color:#151515;font-style:normal}
+.B .chips{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700}
+.B .chips span{border-bottom:1px solid #bbb;padding-bottom:1px}
+.B .hint{margin-top:auto;font-size:12.5px;color:#777}
+.B .lst{border-top:1px solid #e4e4e4}
+.B .lr{border-bottom:1px solid #e4e4e4;padding:11px 0;display:grid;grid-template-columns:26px 1fr auto;gap:6px;align-items:baseline}
+.B .lr .n{font:28px/1 'Instrument Serif',serif;color:#b5b5b5}
+.B .lr .t{font-weight:700;font-size:15px}
+.B .lr i{font-style:normal;color:#999}
+.B .lr.open .n{color:var(--t)}
+.B .lr .x{grid-column:2/4;font-size:13.5px;color:#4a4a4a}
+.B .lr .fx{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.B .lr .fx strong{display:block;font:40px/1 'Instrument Serif',serif;color:#151515}
+.B .lr .fx span{font-size:12px;color:#666}
+.B .cmpimg{position:absolute;left:0;right:0;top:0;height:258px;--x:50%}
+.B .cmpimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.B .cmpimg img.c{clip-path:inset(0 0 0 var(--x))}
+.B .cmpimg .ln{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.B .cmpimg .ln::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:700 15px 'Manrope',sans-serif}
+.B .cmpimg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.B .tag{position:absolute;top:48px;z-index:2;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:4px;pointer-events:none}
+.B .res{position:absolute;left:20px;right:20px;top:266px;bottom:16px;display:flex;flex-direction:column;gap:6px}
+.B .res .cap{color:#777;opacity:1}
+.B .res h2{font-size:27px;line-height:1.04;margin:2px 0 8px}
+.B .bars{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:12.5px}
+.B .bars i{height:10px;background:#cfcfcf;display:block}
+.B .bars i.t{background:var(--t)}
+.B .bars i.d{background:#151515}
+.B .bars b{font:22px/1 'Instrument Serif',serif;text-align:right}
+.dv .B .ph{height:100%;width:56%}
+.dv .B .cr{top:auto;bottom:22px;left:24px;right:auto;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);width:40%}
+.dv .B .body{left:auto;right:72px;width:440px;top:0;bottom:0;justify-content:center;gap:14px}
+.dv .B .body .btn{margin-top:18px}
+.dv .B .body h2{font-size:66px}
+.dv .B .body p{font-size:18px}
+.dv .B .btn{font-size:17px;padding:18px 20px}
+
+/* ===== Variante C: Plakat ===== */
+.C{font-family:'Archivo',sans-serif;background:var(--tint)}
+.C .d{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.C .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.88) 80%)}
+.C .grad.r{background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.12) 22%,rgba(0,0,0,.6) 50%,rgba(0,0,0,.92) 78%)}
+.C .wm{position:absolute;top:44px;left:20px;font-size:21px;z-index:3}
+.C .cr{position:absolute;top:76px;left:20px;z-index:3;max-width:70%}
+.C .body{position:absolute;left:20px;right:20px;bottom:86px;z-index:3}
+.C .body h2{font-size:47px;line-height:.98;margin:0 0 10px}
+.C .body p{margin:0;font-size:15px;opacity:.9}
+.C .gob{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:3;background:var(--t);display:flex;align-items:center;justify-content:space-between;padding:0 24px 8px;font-size:21px}
+.C .qph{position:absolute;left:0;right:0;top:0;height:42%}
+.C .qph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.C .qph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 30%,var(--tint) 100%)}
+.C .prog{position:absolute;top:46px;left:20px;right:20px;display:flex;gap:6px;z-index:3}
+.C .prog span{flex:1;height:7px;background:rgba(255,255,255,.28)}
+.C .prog span.on{background:var(--t)}
+.C .q{position:absolute;left:20px;right:20px;top:190px;bottom:20px;display:flex;flex-direction:column;gap:12px;z-index:3}
+.C .q.hi{top:78px}
+.C .q h2{font-size:46px;line-height:.96;margin:0}
+.C .q p{margin:0;font-size:14.5px;opacity:.85}
+.C .field{background:#fff;color:#777;border-radius:3px;padding:14px;font-size:17px;font-weight:500}
+.C .chips{display:flex;flex-wrap:wrap;gap:8px}
+.C .chip{border:2px solid #fff;padding:6px 12px;font:800 12.5px 'Archivo',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.C .hint{margin-top:auto;font-size:12.5px;opacity:.7}
+.C .blk{padding:13px 14px;color:#111;display:flex;justify-content:space-between;align-items:center;font-size:21px}
+.C .blk.open{display:block;padding:14px}
+.C .blk.open p{font:500 13.5px 'Archivo',sans-serif;text-transform:none;margin:6px 0 10px;letter-spacing:0;color:#111;opacity:1}
+.C .blk .fx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.C .blk .fx strong{display:block;font:40px/1 'Anton',sans-serif}
+.C .blk .fx span{font:700 11.5px 'Archivo',sans-serif;text-transform:uppercase;letter-spacing:0}
+.C .rtop{position:absolute;left:20px;right:20px;top:46px;z-index:3}
+.C .rtop .k{font-size:21px}
+.C .huge{font-size:118px;line-height:.9;margin-top:auto}
+.C .rmid{position:absolute;left:20px;right:20px;bottom:132px;z-index:3}
+.C .rmid .u{font-size:25px;line-height:1}
+.C .rmid p{margin:6px 0 0;font-size:14px;opacity:.9}
+.C .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-top:2px solid rgba(255,255,255,.6);padding-top:10px}
+.C .two strong{display:block;font:34px/1 'Anton',sans-serif}
+.C .two span{font-size:12px;font-weight:700}
+.C .lvs{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);height:72px}
+.C .lvb{border:0;font:15px/1.05 'Anton',sans-serif;text-transform:uppercase;color:#111;padding:8px 6px 14px;cursor:pointer;text-align:left;display:flex;align-items:flex-end}
+.C .lvb[aria-pressed=true]{box-shadow:inset 0 0 0 4px #fff}
+.dv .C .wm{top:34px;left:56px;font-size:28px}
+.dv .C .cr{top:auto;bottom:118px;left:auto;right:48px;text-align:right;max-width:340px}
+.dv .C .body{left:56px;right:auto;width:860px;bottom:150px}
+.dv .C .body h2{font-size:104px}
+.dv .C .body p{font-size:21px;max-width:620px}
+.dv .C .gob{right:auto;width:520px;left:56px;bottom:48px;height:76px;font-size:26px;padding:0 28px}
+.dv .C .grad{background:linear-gradient(90deg,rgba(0,0,0,.82) 0,rgba(0,0,0,.45) 50%,rgba(0,0,0,.05) 85%),linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0) 20%)}
+</style>
+
+<div class="band">
+  <div class="wrap">
+    <h1>Drei Designs für „Wozu Zukunft?“</h1>
+    <p class="lead">Bei jedem Besuch zieht die Seite ein Motiv mit eigenem Startsatz, und es bleibt bis zum Schließen. Im Ergebnis wechselt das Bild: Macht die Welt weiter wie bisher, zeigt es dieselbe Art Landschaft beschädigt. Alle Zahlen sind echte Werte für Berlin aus unserem Modell (2081 bis 2100).</p>
+  </div>
+</div>
+
+<div class="bar" role="toolbar" aria-label="Motiv wählen">
+  <div class="wrap" id="bar"><b>Motiv:</b></div>
+</div>
+
+<section class="band" aria-labelledby="h-ueber">
+  <div class="wrap">
+    <h2 class="sec" id="h-ueber">Auf einen Blick: der Start</h2>
+    <p class="lead">Dasselbe Motiv in drei Gestaltungen. Oben das Motiv wechseln oder „Neu laden“ antippen, so wie es beim echten Neuladen passieren würde.</p>
+    <div class="row three" id="overview"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-mot" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 class="sec" id="h-mot">Die sechs Motive und ihr Gegenbild</h2>
+    <p class="lead">Links das Bild für den Start, rechts das Gegenbild für „weiter wie bisher“. Antippen wählt das Motiv für die ganze Seite.</p>
+    <div class="motive" id="motive"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-a">
+  <div class="wrap">
+    <div class="vh">
+      <div>
+        <h2 class="sec" id="h-a">A · Lichtung</h2>
+        <p class="lead">Das Foto bleibt die ganze Zeit sichtbar. Die Fragen schweben als Milchglas-Karten darüber, im Fragenteil wird das Foto unscharf. Im Ergebnis liegt ein helles Blatt über dem unteren Teil des Bildes.</p>
+        <ul class="pros"><li>ruhig, freundlich, sehr „App“</li><li>Foto prägt jede Seite</li><li class="minus">Milchglas kostet auf alten Handys Leistung</li><li class="minus">Text auf Fotos braucht Sorgfalt</li></ul>
+      </div>
+      <div class="fonts"><span>Schriften</span><div class="f1" style="font-family:Fraunces,serif;font-weight:600">Fraunces für Überschriften</div><div style="font-family:'Nunito Sans',sans-serif;font-size:18px">Nunito Sans für Text und Knöpfe</div></div>
+    </div>
+    <div class="row three" id="rowA"></div>
+    <h3 style="margin:10px 0 0">Am Computer</h3>
+    <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>juliuscodes42.github.io/hitzeinsel-simulator</span></div><div class="dv" id="deskA"></div></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-b" style="background:var(--panel)">
+  <div class="wrap">
+    <div class="vh">
+      <div>
+        <h2 class="sec" id="h-b">B · Reportage</h2>
+        <p class="lead">Wie ein Magazin: groß das Foto mit Bildunterschrift, darunter weißes Papier mit einer Serifenschrift. Im Ergebnis schiebt man einen Regler über das Bild und sieht heile und beschädigte Landschaft nebeneinander.</p>
+        <ul class="pros"><li>am besten lesbar, sehr seriös</li><li>Vergleichsregler erklärt C ohne Worte</li><li class="minus">wirkt weniger verspielt</li><li class="minus">Foto nur oben, nicht überall</li></ul>
+      </div>
+      <div class="fonts"><span>Schriften</span><div class="f1" style="font-family:'Instrument Serif',serif">Instrument Serif für Überschriften</div><div style="font-family:Manrope,sans-serif;font-size:18px">Manrope für Text und Knöpfe</div></div>
+    </div>
+    <div class="row three" id="rowB"></div>
+    <h3 style="margin:10px 0 0">Am Computer</h3>
+    <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>juliuscodes42.github.io/hitzeinsel-simulator</span></div><div class="dv" id="deskB"></div></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-c">
+  <div class="wrap">
+    <div class="vh">
+      <div>
+        <h2 class="sec" id="h-c">C · Plakat</h2>
+        <p class="lead">Laut und groß: schmale Großbuchstaben direkt auf dem Foto, kräftige Farbflächen. Die vier Wege haben Farben von Grün bis Rot, und im Ergebnis steht eine riesige Zahl über dem Bild, das beim Umschalten kippt.</p>
+        <ul class="pros"><li>stärkste Wirkung, gut für den Stand</li><li>Zahlen springen sofort ins Auge</li><li class="minus">Großbuchstaben lesen sich langsamer</li><li class="minus">kann alarmistisch wirken</li></ul>
+      </div>
+      <div class="fonts"><span>Schriften</span><div class="f1" style="font-family:Anton,sans-serif;text-transform:uppercase">Anton für Überschriften</div><div style="font-family:Archivo,sans-serif;font-size:18px">Archivo für Text und Knöpfe</div></div>
+    </div>
+    <div class="row three" id="rowC"></div>
+    <h3 style="margin:10px 0 0">Am Computer</h3>
+    <div class="desk"><div class="chrome"><i></i><i></i><i></i><span>juliuscodes42.github.io/hitzeinsel-simulator</span></div><div class="dv" id="deskC"></div></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-v" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 class="sec" id="h-v">Im Vergleich</h2>
+    <div class="cmp"><table>
+      <thead><tr><th></th><th>A · Lichtung</th><th>B · Reportage</th><th>C · Plakat</th></tr></thead>
+      <tbody>
+        <tr><th>Stimmung</th><td>ruhig, einladend</td><td>sachlich, wie ein Artikel</td><td>laut, wie ein Demo-Plakat</td></tr>
+        <tr><th>Lesbarkeit</th><td>gut, Text auf Milchglas</td><td>am besten, Text auf Weiß</td><td>gut für Zahlen, schwerer für lange Texte</td></tr>
+        <tr><th>Wie das Gegenbild wirkt</th><td>Bild blendet über</td><td>Regler: beide Bilder nebeneinander</td><td>Bild kippt hinter riesiger Zahl</td></tr>
+        <tr><th>Für Jury und Ausstellung</th><td>wirkt fertig und modern</td><td>wirkt wissenschaftlich</td><td>zieht Leute an den Stand</td></tr>
+        <tr><th>Aufwand zum Bauen</th><td>mittel</td><td>mittel</td><td>gering</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Mischen geht: zum Beispiel der Start aus C, die Fragen aus A und der Vergleichsregler aus B.</p>
+  </div>
+</section>
+
+<footer class="band" aria-labelledby="h-q">
+  <div class="wrap">
+    <h2 class="sec" id="h-q" style="font-size:24px">Bildquellen</h2>
+    <p class="note">Alle Fotos von Wikimedia Commons. CC-BY-SA-Bilder dürfen wir mit Namensnennung nutzen; in der App kommt diese Liste unter „So rechnen wir“.</p>
+    <ul class="credits" id="credits"></ul>
+  </div>
+</footer>
+
+<script>
+{
+const T = {
+  wald:      {name:'Wald', acc:'#2f7a3e', tint:'#122017', head:'Dieser Wald ist älter als du.', sub:'Wie sieht er aus, wenn du alt bist?', where:'Farnwald im Frühsommer, Schweden', whereC:'Harz, Wurmberg: Fichten nach Dürre und Borkenkäfer', pos:'50% 50%', posC:'50% 50%'},
+  sommer:    {name:'Sommer', acc:'#c7351f', tint:'#24140c', head:'Wie heiß wird dein Sommer 2050?', sub:'Mohn, Kamille, Gerste. Und wie viele Tage über 30 Grad?', where:'Mohn und Kamille am Gerstenfeld', whereC:'Dürrbrunn, Franken, Juli 2022: verdorrte Wiesen', pos:'40% 50%', posC:'52% 50%'},
+  winter:    {name:'Winter', acc:'#2f68a8', tint:'#0f1a28', head:'Wann hast du zuletzt einen Schneemann gebaut?', sub:'Und wann baut ihn deine Stadt zum letzten Mal?', where:'Rhön, Melpertser Rasenberg', whereC:'Münsterland: Winter mit Nebel statt Schnee', pos:'30% 50%', posC:'52% 50%'},
+  gletscher: {name:'Gletscher', acc:'#2f78b0', tint:'#0e1a24', head:'Gletscher wachsen in Jahrhunderten.', sub:'Sie schmelzen in Jahrzehnten. Was schmilzt noch?', where:'Großer Aletschgletscher, Schweiz', whereC:'Rhonegletscher 2014: Wo das Eis einst ins Tal reichte, liegt Fels', pos:'62% 50%', posC:'45% 50%'},
+  antarktis: {name:'Antarktis', acc:'#23809a', tint:'#0c1a20', head:'Weit weg. Und trotzdem dein Meer.', sub:'Was hier schmilzt, hebt das Wasser auch an der Nordsee.', where:'Eisberg vor der Antarktischen Halbinsel', whereC:'Spitzbergen: Ein Gletscher zieht sich zurück und gibt eine Insel frei', pos:'58% 50%', posC:'70% 50%'},
+  kueste:    {name:'Küste', acc:'#1d737c', tint:'#0d1c1e', head:'Die Küste, an der du Sandburgen gebaut hast.', sub:'Wie hoch steht das Wasser, wenn deine Kinder dort spielen?', where:'Nordfriesisches Wattenmeer mit Hallig', whereC:'Sturmflut an der Hörnum Odde, Sylt', pos:'42% 50%', posC:'38% 50%'}
+};
+const KEYS = Object.keys(T);
+const CRED = [
+  ['wald','Beech and ferns in Gullmarsskogen','W.carter','CC0','https://commons.wikimedia.org/wiki/File:Beech_and_ferns_in_Gullmarsskogen.jpg'],
+  ['wald-c','Braunlage – Wurmberg 01','Llez','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Braunlage_-_Wurmberg_01.jpg'],
+  ['sommer','Camomille sauvage, coquelicots au bord d’un champ d’orge','JackyM59','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Camomille_sauvage_(Matricaria_chamomilla),_coquelicots_(Papaver_rhoeas)_au_bord_d%27un_champ_d%27orge_(Hordeum_vulgare).jpg'],
+  ['sommer-c','Dürrbrunn Feld 2022','Ermell','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:D%C3%BCrrbrunn_Feld-20220717-RM-164102.jpg'],
+  ['winter','Winter auf dem Melpertser Rasenberg','Jörg Braukmann','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Winter_auf_dem_Melpertser_Rasenberg.jpg'],
+  ['winter-c','Dülmen, Dernekamp, Bäume im Nebel','Dietmar Rabich','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_B%C3%A4ume_im_Nebel_--_2023_--_9268.jpg'],
+  ['gletscher','Aletschgletscher vom Eggishorn','Tobias Alt','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Aletschgletscher-Eggishorn.jpg'],
+  ['gletscher-c','Rhonegletscher, Obergoms 2014','Roy Egloff','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:CH.VS.Obergoms_2014-06-30_Rhone-Glacier_6093_3x2-R_5K.jpg'],
+  ['antarktis','Once an iceberg, now a growler and a sculpture','Virtual-Pano','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:114_once_an_iceberg_now_a_Growler_and_a_scupture_V-P.jpg'],
+  ['antarktis-c','A new island released by the Svitjordbreen, Svalbard','AWeith','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:A_new_island_released_by_the_Svitjordbreen,_Svalbard.jpg'],
+  ['kueste','Nordfriesisches Wattenmeer','Ralf Roletschek','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg'],
+  ['kueste-c','Sturmflut im NSG Hörnum Odde, Sylt','Nishkam42','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Sturmflut_im_NSG_H%C3%B6rnum_Odd--Sylt.jpg']
+];
+// Berlin, echte Modellwerte. früher 1961–1990, heute 1995–2024, Zukunft 2081–2100.
+const PAST = {hot:2.3, trop:0.3, snow:10.5};
+const NOW = {hot:7.7, trop:2.4, snow:6.4};
+const LV = {
+  weiter:  {name:'Weiter wie bisher', short:'Weiter so', col:'#e0482d', neutral:'nie', end:'2,8', w:'2,6', hot:19.6, trop:13.7, snow:2.3, text:'Die Welt macht weiter wie heute. Der Ausstoß sinkt nur langsam.'},
+  zusagen: {name:'Versprechen gehalten', short:'Zusagen', col:'#ee8f2f', neutral:'2069', end:'1,8', w:'1,8', hot:12.4, trop:6.0, snow:3.8, text:'Alle Länder halten ihre Zusagen. Die meisten Bereiche sind um 2060 umgestellt.'},
+  schnell: {name:'Schneller Umbau', short:'Schnell', col:'#d9c437', neutral:'2054', end:'1,6', w:'1,6', hot:11.0, trop:4.7, snow:4.3, text:'Strom ist 2040 sauber, fast alles andere um 2050.'},
+  sofort:  {name:'Alles sofort', short:'Sofort', col:'#5aa75e', neutral:'2044', end:'1,4', w:'1,5', hot:10.2, trop:3.9, snow:4.8, text:'Die Welt baut so schnell um, wie es technisch denkbar ist.'}
+};
+const LKEYS = Object.keys(LV);
+const PROMPTS = ['Wo wohnst du?','Wo willst du später leben?','Wo wohnen deine Großeltern?','Wo war dein schönster Sommer?','Wo sollen deine Kinder aufwachsen?'];
+const fmt = v => v < 10 ? v.toFixed(1).replace('.', ',') : String(Math.round(v));
+const state = {A:'weiter', B:'weiter', C:'weiter'};
+let theme = 'wald';
+try { const s = sessionStorage.getItem('wz-motiv'); if (s && T[s]) theme = s; else theme = KEYS[Math.floor(Math.random()*KEYS.length)]; } catch (e) { theme = KEYS[Math.floor(Math.random()*KEYS.length)]; }
+
+const sb = () => '<div class="sb"><span>9:41</span><i>▮▮▮ ◔</i></div>';
+const img = (k, c) => `<img src="bilder/${k}${c ? '-c' : ''}.jpg" alt="" style="object-position:${c ? T[k].posC : T[k].pos}"${c ? ' class="c"' : ''}>`;
+const ph = (k, withC) => `<div class="ph">${img(k)}${withC ? img(k, true) : ''}</div>`;
+const prog = n => `<div class="prog">${[1,2,3,4].map(i => `<span class="${i <= n ? 'on' : ''}"></span>`).join('')}</div>`;
+const chips = cls => ['Berlin','Elmshorn','München'].map(c => `<span class="${cls}">${c}</span>`).join('');
+const lvButtons = v => LKEYS.map(l => `<button type="button" class="lvb" data-v="${v}" data-l="${l}" aria-pressed="${state[v] === l}"${v === 'C' ? ` style="background:${LV[l].col}"` : ''}>${v === 'C' ? LV[l].short : LV[l].name}</button>`).join('');
+const msgs = l => [
+  {h:`${fmt(LV[l].hot)} Hitzetage im Jahr`, t:`Heute sind es ${fmt(NOW.hot)}, früher waren es ${fmt(PAST.hot)}.`},
+  {h:`${fmt(LV[l].trop)} Tropennächte`, t:`Nächte über 20 °C, in denen man schlecht schläft. Heute: ${fmt(NOW.trop)}.`},
+  {h:`Schnee an ${fmt(LV[l].snow)} Tagen`, t:`Heute an ${fmt(NOW.snow)}, früher an ${fmt(PAST.snow)} Tagen.`}
+];
+
+const A = {
+  start: (k, desk) => `<div class="scr A">${desk ? '' : sb()}${ph(k)}<div class="shade"></div><div class="wm">Wozu Zukunft?</div><div class="info glass">${desk ? 'So rechnen wir' : 'i'}</div><div class="cr cap">${T[k].where}</div><div class="start glass"><h2>${T[k].head}</h2><p>${T[k].sub}</p><div class="go">Antippen und loslegen <b>→</b></div></div></div>`,
+  ort: k => `<div class="scr A blur">${sb()}${ph(k)}${prog(1)}<div class="q glass"><span class="k">Frage 1 von 4</span><h2>Wo wirst du alt?</h2><p>Deine Stadt, die Stadt, in die du ziehen willst, oder das Dorf deiner Großeltern.</p><div class="field">⌕ <em data-ph>Wo wohnst du?</em></div><div class="chips">${chips('chip')}</div><span class="hint">Jede Stadt und jedes Dorf in Deutschland.</span></div></div>`,
+  weg: k => `<div class="scr A blur">${sb()}${ph(k)}${prog(2)}<div class="q glass" style="gap:8px"><span class="k">Frage 2 von 4</span><h2>Welchen Weg geht die Welt?</h2>${LKEYS.map(l => l === 'schnell' ? `<div class="pth open"><div class="hd">${LV[l].name}<i>–</i></div><p>${LV[l].text}</p><div class="facts"><div><strong>${LV[l].neutral}</strong>klimaneutral</div><div><strong>${LV[l].end} °C</strong>wärmer im Jahr 2100</div></div></div>` : `<div class="pth"><div class="hd">${LV[l].name}<i>+</i></div></div>`).join('')}</div></div>`,
+  res: k => `<div class="scr A" id="resA">${sb()}${ph(k, true)}<div class="shade"></div><div class="rtop"><span class="pill glass">Berlin, um 2100</span><span class="big" data-f="hot"></span><span class="u">Hitzetage im Jahr</span></div><div class="sheet"><span class="capr" data-f="cap"></span><div class="lvs">${lvButtons('A')}</div>${[0,1].map(i => `<div class="msg"><h4 data-f="m${i}h"></h4><p data-f="m${i}t"></p></div>`).join('')}</div></div>`
+};
+const B = {
+  start: (k, desk) => `<div class="scr B">${desk ? '' : sb()}${ph(k)}<div class="cr cap">Foto: ${T[k].where}</div><div class="body"><span class="wm">Wozu Zukunft?</span><h2 class="se">${T[k].head}</h2><p>${T[k].sub}</p><div class="btn">Antippen und loslegen <span>→</span></div></div></div>`,
+  ort: k => `<div class="scr B">${sb()}<div class="bandp">${img(k)}</div>${prog(1)}<div class="q"><span class="k">Frage 1 von 4</span><h2 class="se">Wo wirst du alt?</h2><p>Deine Stadt, die Stadt, in die du ziehen willst, oder das Dorf deiner Großeltern.</p><div class="field"><span data-ph>Wo wohnst du?</span><b>Suchen</b></div><div class="chips">${chips('')}</div><span class="hint">Jede Stadt und jedes Dorf in Deutschland.</span></div></div>`,
+  weg: k => `<div class="scr B">${sb()}<div class="bandp">${img(k)}</div>${prog(2)}<div class="q" style="gap:8px"><span class="k">Frage 2 von 4</span><h2 class="se" style="font-size:34px">Welchen Weg geht die Welt?</h2><div class="lst">${LKEYS.map((l, i) => l === 'schnell' ? `<div class="lr open"><span class="n">${i+1}</span><span class="t">${LV[l].name}</span><i>–</i><span class="x">${LV[l].text}</span><div class="fx"><div><strong>${LV[l].neutral}</strong><span>klimaneutral</span></div><div><strong>${LV[l].end} °C</strong><span>wärmer im Jahr 2100</span></div></div></div>` : `<div class="lr"><span class="n">${i+1}</span><span class="t">${LV[l].name}</span><i>+</i></div>`).join('')}</div></div></div>`,
+  res: k => { const s = LV.sofort, w = LV.weiter, mx = w.hot; const r = (lab, v, c) => `<span>${lab}</span><i class="${c}" style="width:${(v/mx*100).toFixed(0)}%"></i><b>${fmt(v)}</b>`;
+    return `<div class="scr B">${sb()}<div class="cmpimg" id="cmpB">${img(k)}${img(k, true).replace(' class="c"', ' class="c on"')}<span class="ln"></span><input type="range" min="0" max="100" value="50" aria-label="Bild vergleichen: Alles sofort oder Weiter wie bisher"></div><span class="tag" style="left:12px">Alles sofort</span><span class="tag" style="right:12px">Weiter wie bisher</span><div class="res"><span class="cap">Rechts: ${T[k].whereC}</span><span class="k" style="font-size:12.5px;font-weight:800;color:var(--t)">Berlin, um 2100</span><h2 class="se">Fast ${Math.round(w.hot)} Hitzetage im Jahr, wenn die Welt weitermacht wie bisher.</h2><div class="bars">${r('früher', PAST.hot, '')}${r('heute', NOW.hot, '')}${r('Alles sofort', s.hot, 't')}${r('Weiter so', w.hot, 'd')}</div></div></div>`; }
+};
+const C = {
+  start: (k, desk) => `<div class="scr C">${desk ? '' : sb()}${ph(k)}<div class="grad"></div><div class="wm d">Wozu Zukunft?</div><div class="cr cap">${T[k].where}</div><div class="body"><h2 class="d">${T[k].head}</h2><p>${T[k].sub}</p></div><div class="gob d">Antippen und loslegen <span>→</span></div></div>`,
+  ort: k => `<div class="scr C">${sb()}<div class="qph">${img(k)}</div>${prog(1)}<div class="q"><h2 class="d">Wo wirst du alt?</h2><p>Deine Stadt, die Stadt, in die du ziehen willst, oder das Dorf deiner Großeltern.</p><div class="field" data-ph>Wo wohnst du?</div><div class="chips">${chips('chip')}</div><span class="hint">Frage 1 von 4</span></div></div>`,
+  weg: k => `<div class="scr C">${sb()}${prog(2)}<div class="q hi" style="gap:0"><h2 class="d" style="font-size:40px;margin-bottom:14px">Welchen Weg geht die Welt?</h2>${LKEYS.map(l => l === 'schnell' ? `<div class="blk open d" style="background:${LV[l].col}">${LV[l].name}<p>${LV[l].text}</p><div class="fx"><div><strong>${LV[l].neutral}</strong><span>klimaneutral</span></div><div><strong>${LV[l].end} °C</strong><span>wärmer 2100</span></div></div></div>` : `<div class="blk d" style="background:${LV[l].col}">${LV[l].name}<span>+</span></div>`).join('')}<span class="hint" style="margin-top:14px">Frage 2 von 4</span></div></div>`,
+  res: k => `<div class="scr C" id="resC">${sb()}${ph(k, true)}<div class="grad r"></div><div class="rtop"><span class="k d">Berlin um 2100</span></div><div class="rmid"><div class="huge d" data-f="hot"></div><div class="u d">Hitzetage im Jahr</div><p>Heute ${fmt(NOW.hot)}, früher ${fmt(PAST.hot)}.</p><div class="two"><div><strong data-f="trop"></strong><span>Tropennächte</span></div><div><strong data-f="snow"></strong><span>Schneetage</span></div></div></div><div class="lvs">${lvButtons('C')}</div></div>`
+};
+const V = {A, B, C};
+
+function update(v) {
+  const el = document.getElementById('res' + v); if (!el) return;
+  const l = state[v], m = msgs(l), k = theme;
+  const set = (f, t) => { const n = el.querySelector(`[data-f="${f}"]`); if (n) n.textContent = t; };
+  set('hot', fmt(LV[l].hot)); set('trop', fmt(LV[l].trop)); set('snow', fmt(LV[l].snow));
+  set('cap', l === 'weiter' ? `Bild: ${T[k].whereC}` : `Bild: ${T[k].where}. Erde ${LV[l].w} °C wärmer als vor der Industrialisierung.`);
+  m.forEach((x, i) => { set(`m${i}h`, x.h); set(`m${i}t`, x.t); });
+  el.querySelector('img.c').classList.toggle('on', l === 'weiter');
+  el.querySelectorAll('.lvb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+}
+
+const cell = (title, text, html) => `<div class="cell"><div class="phone">${html}</div><h3>${title}</h3><p>${text}</p></div>`;
+const vars = el => { el.style.setProperty('--t', T[theme].acc); el.style.setProperty('--tint', T[theme].tint); };
+
+function render() {
+  const k = theme;
+  document.documentElement.style.setProperty('--acc', T[k].acc);
+  document.getElementById('bar').innerHTML = '<b>Motiv:</b>' + KEYS.map(x => `<button type="button" class="tb" data-t="${x}" aria-pressed="${x === k}">${T[x].name}</button>`).join('') + '<button type="button" class="tb rnd" id="rnd">Neu laden ↻</button>';
+  document.getElementById('overview').innerHTML = [['A · Lichtung','Milchglas über dem Foto.'],['B · Reportage','Foto oben, Papier unten.'],['C · Plakat','Große Schrift direkt auf dem Foto.']].map(([t, p], i) => cell(t, p, 'ABC'[i] === 'A' ? A.start(k) : 'ABC'[i] === 'B' ? B.start(k) : C.start(k))).join('');
+  document.getElementById('motive').innerHTML = KEYS.map(x => `<button type="button" class="mot" data-t="${x}" aria-pressed="${x === k}"><div class="pair"><figure><img src="bilder/${x}.jpg" alt="${T[x].where}" style="object-position:${T[x].pos}"><figcaption>heute</figcaption></figure><figure><img src="bilder/${x}-c.jpg" alt="${T[x].whereC}" style="object-position:${T[x].posC}"><figcaption>weiter wie bisher</figcaption></figure></div><div class="tx"><div class="nm">${T[x].name}</div><h3>${T[x].head}</h3><p>${T[x].sub}</p><p style="margin-top:8px;font-size:13px">Rechts: ${T[x].whereC}</p></div></button>`).join('');
+  for (const v of ['A','B','C']) {
+    const f = V[v];
+    document.getElementById('row' + v).innerHTML =
+      cell('Frage 1: Ort', 'Das Suchfeld wechselt seine Frage.', f.ort(k)) +
+      cell('Frage 2: Weg', 'Karten sind zu, bis man eine antippt.', f.weg(k)) +
+      cell('Ergebnis', v === 'B' ? 'Den Regler über dem Bild ziehen.' : 'Die Wege antippen: Bild und Zahlen ändern sich.', f.res(k));
+    document.getElementById('desk' + v).innerHTML = f.start(k, true);
+    update(v);
+  }
+  document.querySelectorAll('.scr').forEach(vars);
+  fitDesks();
+  try { sessionStorage.setItem('wz-motiv', k); } catch (e) {}
+}
+
+function fitDesks() { document.querySelectorAll('.dv').forEach(d => { const s = d.querySelector('.scr'); if (s) s.style.transform = `scale(${d.clientWidth / 1280})`; }); }
+const deskObserver = new ResizeObserver(fitDesks);
+document.querySelectorAll('.dv').forEach(d => deskObserver.observe(d));
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { theme = t.dataset.t; render(); return; }
+  if (e.target.closest('#rnd')) { const others = KEYS.filter(x => x !== theme); theme = others[Math.floor(Math.random()*others.length)]; render(); return; }
+  const b = e.target.closest('.lvb');
+  if (b) { state[b.dataset.v] = b.dataset.l; update(b.dataset.v); }
+});
+document.addEventListener('input', e => {
+  const box = e.target.closest('.cmpimg');
+  if (box) box.style.setProperty('--x', e.target.value + '%');
+});
+let pi = 0;
+setInterval(() => { pi = (pi + 1) % PROMPTS.length; document.querySelectorAll('[data-ph]').forEach(n => { n.textContent = PROMPTS[pi]; }); }, 2600);
+
+document.getElementById('credits').innerHTML = CRED.map(([f, t, a, l, u]) => `<li><b>${T[f.replace('-c','')].name}${f.endsWith('-c') ? ', Gegenbild' : ''}:</b> <a href="${u}">${t}</a>, ${a}, ${l}</li>`).join('');
+render();
+}
+</script>

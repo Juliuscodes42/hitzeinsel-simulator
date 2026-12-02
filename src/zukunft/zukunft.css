@@ -1,44 +1,53 @@
+/*
+ * Gestaltung „Lichtung“: ein Naturfoto hinter der ganzen App, die Fragen auf
+ * Milchglas-Karten darüber, das Ergebnis auf einem hellen Blatt.
+ * Schriften: Fraunces (Überschriften, Zahlen) und Nunito Sans (Text).
+ */
+
 /* ---------- Farben und Grundwerte ---------- */
 
 :root {
-  --hintergrund: #f6f4ef;
+  --hintergrund: #f7f8f7;
   --flaeche: #ffffff;
-  --flaeche-leise: #efece4;
-  --text: #1d1f22;
-  --text-leise: #5d6066;
-  --linie: #dedad0;
+  --flaeche-leise: #eef0ee;
+  --text: #171a18;
+  --text-leise: #535a56;
+  --linie: #dbe0dc;
   --akzent: #1f5f8b;
   --akzent-text: #ffffff;
   --hitze: #d2481f;
-  --hitze-leise: rgb(210 72 31 / 0.14);
+  --hitze-leise: rgb(210 72 31 / 0.12);
   --kaelte: #2b6cb0;
-  --kaelte-leise: rgb(43 108 176 / 0.12);
-  --ziel: #8a8f98;
+  --kaelte-leise: rgb(43 108 176 / 0.1);
+  --ziel: #7d838b;
   --gemessen: #3a3d42;
   --radius: 0.9rem;
+  --motiv: #2f7a3e;
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --sans: 'Nunito Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sans);
   line-height: 1.5;
   color: var(--text);
-  background: var(--hintergrund);
+  background: #0f1412;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --hintergrund: #121416;
-    --flaeche: #1b1e21;
-    --flaeche-leise: #24282c;
-    --text: #eceae5;
-    --text-leise: #a5a9ae;
-    --linie: #31363b;
+    --hintergrund: #121614;
+    --flaeche: #1b201d;
+    --flaeche-leise: #242a27;
+    --text: #eceeec;
+    --text-leise: #a7aeaa;
+    --linie: #323936;
     --akzent: #6cb2e4;
     --akzent-text: #0d1720;
     --hitze: #f2794f;
     --hitze-leise: rgb(242 121 79 / 0.16);
     --kaelte: #7fb2ec;
     --kaelte-leise: rgb(127 178 236 / 0.14);
-    --ziel: #7d838b;
+    --ziel: #8a9098;
     --gemessen: #d3d5d8;
   }
 }
@@ -50,7 +59,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--hintergrund);
+  background: #0f1412;
 }
 
 h1,
@@ -80,29 +89,117 @@ select {
   white-space: nowrap;
 }
 
-/* ---------- Kopfzeile und Fortschritt ---------- */
+/* ---------- Foto im Hintergrund ---------- */
 
-.page {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 1rem 3rem;
+.app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
 }
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #0f1412;
+}
+
+.backdrop-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    filter 0.6s ease,
+    transform 0.6s ease,
+    opacity 0.9s ease;
+}
+
+.backdrop-damaged {
+  opacity: 0;
+}
+
+.backdrop-damaged.is-on {
+  opacity: 1;
+}
+
+.backdrop[data-mode='blur'] .backdrop-photo {
+  filter: blur(18px) brightness(0.72);
+  transform: scale(1.15);
+}
+
+.backdrop-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.4),
+    rgb(0 0 0 / 0) 22%,
+    rgb(0 0 0 / 0) 48%,
+    rgb(0 0 0 / 0.5)
+  );
+}
+
+/* ---------- Milchglas ---------- */
+
+.glass {
+  --flaeche: #1d2421;
+  --flaeche-leise: rgb(255 255 255 / 0.1);
+  --text: #ffffff;
+  --text-leise: rgb(255 255 255 / 0.8);
+  --linie: rgb(255 255 255 / 0.3);
+  --akzent: #a6d3f2;
+  --akzent-text: #0d1720;
+  --hitze: #ff9166;
+  --hitze-leise: rgb(255 145 102 / 0.22);
+  --kaelte: #a3c8f4;
+  --kaelte-leise: rgb(163 200 244 / 0.16);
+  --ziel: #c6cbcf;
+  --gemessen: #e8eaec;
+
+  color: var(--text);
+  background: rgb(18 22 20 / 0.32);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 24px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgb(18 22 20 / 0.86);
+  }
+}
+
+/* ---------- Kopfzeile und Fortschritt ---------- */
 
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 0 0.5rem;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: calc(0.9rem + env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) 0.6rem
+    max(1.25rem, env(safe-area-inset-left, 0px));
 }
 
 .brand {
   border: none;
   background: none;
   padding: 0;
-  font-weight: 800;
-  font-size: 1.1rem;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.2rem;
   letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.35);
   cursor: pointer;
 }
 
@@ -110,31 +207,36 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid var(--linie);
-  background: var(--flaeche);
   border-radius: 999px;
-  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
   font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.info-button span {
+.info-button > span:first-child {
   display: inline-grid;
   place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
-  background: var(--text);
-  color: var(--flaeche);
-  font-weight: 700;
-  font-style: italic;
-  font-family: Georgia, serif;
+  background: #fff;
+  color: #111;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.progress {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0.2rem 1.5rem 0.8rem;
 }
 
 .progress ol {
   list-style: none;
   margin: 0;
-  padding: 0.5rem 0 1.5rem;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.4rem;
@@ -144,13 +246,14 @@ select {
   width: 100%;
   border: none;
   background: none;
-  padding: 0;
+  padding: 0.3rem 0;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.35rem;
   justify-items: start;
   cursor: pointer;
-  color: var(--text-leise);
-  font-size: 0.85rem;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .progress button::before {
@@ -159,51 +262,132 @@ select {
   width: 100%;
   height: 4px;
   border-radius: 2px;
-  background: var(--linie);
+  background: rgb(255 255 255 / 0.3);
 }
 
 .progress button[data-done='true']::before,
 .progress button[aria-current='step']::before {
-  background: var(--hitze);
+  background: #fff;
 }
 
 .progress button[aria-current='step'] {
-  color: var(--text);
-  font-weight: 700;
+  color: #fff;
 }
 
 .progress button:disabled {
   cursor: default;
-  opacity: 0.6;
 }
 
-.progress-dot {
-  display: none;
+/* ---------- Start ---------- */
+
+.start {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 0.75rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+}
+
+.start-place {
+  position: absolute;
+  top: 0.2rem;
+  right: 1.25rem;
+  max-width: 60%;
+  text-align: right;
+  font-size: 0.75rem;
+  opacity: 0.85;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.start-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.3rem 1.15rem 1.05rem;
+  max-width: 38rem;
+}
+
+.start-card h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.85rem, 7vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.start-card p {
+  font-size: 1.02rem;
+  opacity: 0.92;
+  margin-bottom: 0.5rem;
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: none;
+  border-radius: 999px;
+  padding: 0.4rem 0.4rem 0.4rem 1.15rem;
+  background: rgb(255 255 255 / 0.94);
+  color: #111;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.go-arrow,
+.next-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--motiv);
+  color: #fff;
+  font-size: 1.15rem;
+  flex: none;
 }
 
 /* ---------- Fragen ---------- */
 
+.stage {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
 .question {
+  width: 100%;
+  max-width: 46rem;
   display: grid;
-  gap: 1rem;
+  gap: 0.9rem;
+  padding: 1.4rem 1.15rem 1.2rem;
+  min-width: 0;
+}
+
+.question-wide {
+  max-width: 64rem;
 }
 
 .question-kicker {
-  color: var(--hitze);
   font-weight: 700;
   font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--text-leise);
 }
 
 .question-title {
-  font-size: clamp(2rem, 6vw, 3.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
 }
 
 .question-lead {
-  font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
   max-width: 40rem;
   color: var(--text-leise);
 }
@@ -214,17 +398,18 @@ select {
 
 .question-body {
   display: grid;
-  gap: 1.25rem;
-  margin-top: 0.5rem;
+  gap: 1.1rem;
+  margin-top: 0.35rem;
   min-width: 0;
 }
 
 .question-nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   padding-top: 1rem;
   border-top: 1px solid var(--linie);
 }
@@ -235,28 +420,37 @@ select {
 
 .next,
 .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   border-radius: 999px;
-  padding: 0.75rem 1.4rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .next {
   border: none;
-  background: var(--text);
-  color: var(--flaeche);
+  padding: 0.35rem 0.35rem 0.35rem 1.15rem;
+  background: rgb(255 255 255 / 0.95);
+  color: #111;
+}
+
+.next-arrow {
+  width: 2.2rem;
+  height: 2.2rem;
 }
 
 .next:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: default;
 }
 
-.next-quiet,
-.back {
+.back,
+.next-quiet {
   border: 1px solid var(--linie);
-  background: var(--flaeche);
+  background: transparent;
   color: var(--text);
+  padding: 0.7rem 1.2rem;
 }
 
 .hint {
@@ -266,13 +460,106 @@ select {
 
 .error {
   color: var(--hitze);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.claim {
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: var(--hitze);
+/* ---------- Ende des Ergebnisses: Zurück, Schlussseite, anderer Weg ---------- */
+
+.result-nav {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'finale finale'
+    'back quiet';
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.9rem 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--linie);
+}
+
+.result-nav .back {
+  grid-area: back;
+}
+
+.result-nav .finale-link {
+  grid-area: finale;
+}
+
+.result-nav .next-quiet {
+  grid-area: quiet;
+  white-space: nowrap;
+}
+
+.finale-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  border: none;
+  border-radius: 20px;
+  padding: 1rem 1rem 1rem 1.25rem;
+  background: var(--motiv);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+.finale-link-text {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.finale-link .next-arrow {
+  width: 2.6rem;
+  height: 2.6rem;
+  background: #fff;
+  color: var(--motiv);
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) {
+  .finale-link:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+  }
+
+  .finale-link:hover .next-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.finale-link:focus-visible {
+  outline: 3px solid var(--motiv);
+  outline-offset: 3px;
+}
+
+.finale-link:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 48rem) {
+  .result-nav {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'back finale quiet';
+    gap: 1rem;
+  }
+
+  .finale-link {
+    padding: 0.8rem 0.8rem 0.8rem 1.3rem;
+  }
+
+  .finale-link-text {
+    font-size: 1.2rem;
+  }
 }
 
 /* ---------- Auswahlknöpfe ---------- */
@@ -287,8 +574,14 @@ select {
   border: 1px solid var(--linie);
   background: var(--flaeche);
   border-radius: 999px;
-  padding: 0.5rem 1.1rem;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.glass .chip {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.45);
 }
 
 .chip-small {
@@ -318,31 +611,36 @@ select {
 .search {
   display: flex;
   gap: 0.5rem;
-  max-width: 32rem;
+  max-width: 34rem;
 }
 
 .search input {
   flex: 1;
   min-width: 0;
   padding: 0.85rem 1rem;
-  font-size: 1.1rem;
-  border: 2px solid var(--linie);
-  border-radius: 0.75rem;
-  background: var(--flaeche);
+  font-size: 1.05rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.search input::placeholder {
+  color: rgb(255 255 255 / 0.75);
 }
 
 .search input:focus {
-  outline: none;
-  border-color: var(--akzent);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .search button {
-  padding: 0.85rem 1.2rem;
+  padding: 0.85rem 1.1rem;
   border: none;
-  border-radius: 0.75rem;
-  background: var(--akzent);
-  color: var(--akzent-text);
-  font-weight: 700;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.95);
+  color: #111;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -351,17 +649,17 @@ select {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0.3rem;
-  max-width: 32rem;
+  gap: 0.35rem;
+  max-width: 34rem;
 }
 
 .hits button {
   width: 100%;
   text-align: left;
   border: 1px solid var(--linie);
-  background: var(--flaeche);
-  border-radius: 0.6rem;
-  padding: 0.6rem 0.8rem;
+  background: var(--flaeche-leise);
+  border-radius: 12px;
+  padding: 0.6rem 0.85rem;
   cursor: pointer;
 }
 
@@ -370,33 +668,74 @@ select {
   font-size: 0.85rem;
 }
 
-/* ---------- Wege der Welt ---------- */
+/* ---------- Wege der Welt: von Rot (weiter wie bisher) nach Grün (alles sofort) ---------- */
+
+.path-weiter {
+  --pfad: #e0482d;
+  --pfad-text: #fff;
+}
+
+.path-zusagen {
+  --pfad: #ec8a2c;
+  --pfad-text: #1a1a1a;
+}
+
+.path-schnell {
+  --pfad: #b4c23c;
+  --pfad-text: #1a1a1a;
+}
+
+.path-sofort {
+  --pfad: #4ea65a;
+  --pfad-text: #fff;
+}
+
+.path-eigen {
+  --pfad: #9aa4ad;
+  --pfad-text: #1a1a1a;
+}
 
 .paths {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
 .path {
-  border: 2px solid var(--linie);
-  border-radius: var(--radius);
-  background: var(--flaeche);
+  border: 1px solid color-mix(in srgb, var(--pfad) 70%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pfad) 32%, rgb(255 255 255 / 0.06));
   overflow: hidden;
-  transition: border-color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.path-eigen {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.25);
 }
 
 .path[data-open='true'] {
-  border-color: var(--hitze);
+  --text: #151515;
+  --text-leise: #50565a;
+  --flaeche: #ffffff;
+  --flaeche-leise: color-mix(in srgb, var(--pfad) 12%, #f3f4f3);
+  --linie: #d7dbd8;
+
+  color: var(--text);
+  background: rgb(255 255 255 / 0.95);
+  border-color: transparent;
+  box-shadow: inset 6px 0 0 var(--pfad);
 }
 
 .path-head {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.8rem;
   border: none;
   background: none;
-  padding: 1rem 1.1rem;
+  padding: 0.8rem 1rem;
   text-align: left;
   cursor: pointer;
 }
@@ -404,36 +743,33 @@ select {
 .path-index {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.8rem;
+  height: 1.8rem;
   border-radius: 50%;
-  background: var(--flaeche-leise);
-  font-weight: 700;
+  background: var(--pfad);
+  color: var(--pfad-text);
+  font-weight: 800;
+  font-size: 0.9rem;
   flex: none;
-}
-
-.path[data-open='true'] .path-index {
-  background: var(--hitze);
-  color: #fff;
 }
 
 .path-name {
   flex: 1;
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 800;
+  font-size: 1.05rem;
 }
 
 .path-chevron {
-  font-size: 1.4rem;
-  color: var(--text-leise);
+  font-size: 1.3rem;
+  opacity: 0.75;
   width: 1.5rem;
   text-align: center;
 }
 
 .path-body {
-  padding: 0 1.1rem 1.1rem;
+  padding: 0 1rem 1rem 1.4rem;
   display: grid;
-  gap: 0.9rem;
+  gap: 0.8rem;
   animation: aufklappen 0.25s ease-out;
 }
 
@@ -444,36 +780,57 @@ select {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .path-body {
-    animation: none;
-  }
-}
-
 .path-text {
-  font-size: 1.05rem;
+  font-size: 1rem;
+  color: var(--text-leise);
 }
 
 .path-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
 }
 
 .path-facts span {
   display: grid;
-  padding: 0.6rem 0.9rem;
+  padding: 0.6rem 0.8rem;
   background: var(--flaeche-leise);
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
   color: var(--text-leise);
 }
 
 .path-facts strong {
-  font-size: 1.5rem;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.55rem;
+  line-height: 1.15;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+.path-chip::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--pfad);
+  vertical-align: 0.05em;
+}
+
+.chip.path-chip[aria-checked='true'] {
+  background: var(--pfad);
+  border-color: var(--pfad);
+  color: var(--pfad-text);
+}
+
+.chip.path-chip[aria-checked='true']::before {
+  background: currentColor;
+}
+
+/* ---------- Eigener Weg, Diagramme, Jahreszeiten ---------- */
 
 .sectors {
   display: grid;
@@ -525,35 +882,6 @@ select {
   font-weight: 600;
   font-size: 0.9rem;
 }
-
-/* ---------- Erde ---------- */
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem;
-}
-
-.fact {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.9rem;
-  border-radius: 0.6rem;
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-}
-
-.fact-value {
-  font-size: 1.8rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.fact-label {
-  font-size: 0.85rem;
-  color: var(--text-leise);
-}
-
 .chart {
   margin: 0;
   display: grid;
@@ -793,74 +1121,6 @@ select {
 .key-reference {
   border-top: 2px dashed var(--text-leise);
 }
-
-/* ---------- Dein Ort ---------- */
-
-.horizon {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.age {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.95rem;
-}
-
-.age input {
-  width: 5rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--linie);
-  border-radius: 0.5rem;
-  background: var(--flaeche);
-}
-
-.messages {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.9rem;
-}
-
-.message {
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-  border-top: 5px solid var(--hitze);
-  border-radius: var(--radius);
-  padding: 1.1rem 1.2rem;
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-}
-
-.message h2 {
-  font-size: 1.3rem;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.message p {
-  font-size: 0.95rem;
-  color: var(--text-leise);
-}
-
-.message-lead {
-  grid-column: 1 / -1;
-  background: var(--hitze-leise);
-  border-color: transparent;
-  border-top-color: var(--hitze);
-}
-
-.message-lead h2 {
-  font-size: clamp(1.5rem, 4vw, 2.1rem);
-}
-
-.message-lead p {
-  font-size: 1.05rem;
-  color: var(--text);
-}
-
 .seasons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
@@ -942,17 +1202,332 @@ select {
   color: var(--text-leise);
 }
 
+/* ---------- Erde auf Milchglas ---------- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.fact {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: var(--flaeche-leise);
+  border: 1px solid var(--linie);
+}
+
+.fact-value {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-label {
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.glass .chart {
+  background: rgb(0 0 0 / 0.22);
+}
+
+/* ---------- Ergebnis: Foto oben, helles Blatt darunter ---------- */
+
+.result {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-hero {
+  min-height: 40svh;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 1rem 1.25rem 1.6rem;
+}
+
+/* Dunkler als normales Milchglas: Über Schnee oder hellem Himmel braucht die weiße Zahl Kontrast. */
+.result-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.9rem 1.4rem 1rem;
+  background: rgb(14 18 16 / 0.62);
+  border-color: rgb(255 255 255 / 0.22);
+}
+
+.result-place {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-leise);
+}
+
+.result-number {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(3.8rem, 15vw, 7rem);
+  line-height: 1;
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-unit {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+/* ---------- Schlussseite ---------- */
+
+.end {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 2rem 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.end-card {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 40rem;
+  padding: 1.4rem 1.2rem 1.15rem;
+  background: rgb(14 18 16 / 0.5);
+}
+
+.end-kicker {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-leise);
+}
+
+.end-card h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 7vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.end-points {
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+}
+
+.end-points li {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--motiv);
+  color: var(--text-leise);
+  line-height: 1.45;
+}
+
+.end-points strong {
+  display: block;
+  color: var(--text);
+}
+
+.end-thanks {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+}
+
+.end-place {
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+}
+
+@media (min-width: 48rem) {
+  .end {
+    padding: 3rem 3rem 2rem;
+  }
+
+  .end-card {
+    padding: 2rem 2.2rem 1.7rem;
+  }
+
+  .end-card .go {
+    width: 22rem;
+  }
+}
+
+/* Das Blatt ist immer hell, wie in der Vorschau „Lichtung“. */
+.sheet {
+  --hintergrund: #f7f8f7;
+  --flaeche: #ffffff;
+  --flaeche-leise: #eef0ee;
+  --text: #171a18;
+  --text-leise: #535a56;
+  --linie: #dbe0dc;
+  --akzent: #1f5f8b;
+  --akzent-text: #ffffff;
+  --hitze: #d2481f;
+  --hitze-leise: rgb(210 72 31 / 0.12);
+  --kaelte: #2b6cb0;
+  --kaelte-leise: rgb(43 108 176 / 0.1);
+
+  color-scheme: light;
+  flex: 1;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  border-radius: 26px 26px 0 0;
+  background: color-mix(in srgb, var(--hintergrund) 88%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  color: var(--text);
+  padding: 1.1rem max(1rem, calc((100% - 60rem) / 2)) calc(2rem + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+}
+
+.sheet > * {
+  min-width: 0;
+}
+
+.sheet .question-kicker {
+  color: var(--motiv);
+  margin-top: 0.5rem;
+}
+
+.sheet .next {
+  background: var(--text);
+  color: var(--hintergrund);
+}
+
+.photo-caption {
+  font-size: 0.78rem;
+  color: var(--text-leise);
+}
+
+.sheet .path-switch {
+  background: none;
+  padding: 0;
+}
+
+/* Die Reihe scrollt seitlich und schneidet deshalb alles ab, was über ihren Rand ragt.
+   Innen 6px Luft für das Vergrößern beim Hover und den Fokusrahmen, außen wieder ausgeglichen. */
+.sheet .path-switch .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  margin: -6px;
+}
+
+.sheet .path-switch .chip {
+  flex: none;
+}
+
+.messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.message {
+  border-left: 3px solid var(--motiv);
+  padding: 0.15rem 0 0.15rem 0.9rem;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+.message h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.message p {
+  font-size: 0.95rem;
+  color: var(--text-leise);
+}
+
+.message-lead {
+  grid-column: 1 / -1;
+  background: color-mix(in srgb, var(--motiv) 11%, transparent);
+  border-radius: 0 16px 16px 0;
+  padding: 0.9rem 1rem 1rem 1.1rem;
+  border-left-width: 4px;
+}
+
+.message-lead h2 {
+  font-size: clamp(1.5rem, 4.5vw, 2.1rem);
+}
+
+.message-lead p {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.horizon {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.age {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.age input {
+  width: 5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.5rem;
+  background: var(--flaeche);
+}
+
+.season h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
 /* ---------- Info-Fenster ---------- */
 
 .info-dialog {
   width: min(40rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   border: none;
-  border-radius: var(--radius);
+  border-radius: 20px;
   padding: 0;
   background: var(--flaeche);
   color: var(--text);
-  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+.info-dialog h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.6rem;
 }
 
 .info-dialog::backdrop {
@@ -995,13 +1570,72 @@ select {
   color: var(--text-leise);
 }
 
-.footer {
-  margin-top: 3rem;
-  font-size: 0.9rem;
+.sources-note {
+  font-size: 0.88rem;
   color: var(--text-leise);
 }
 
+.footer {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+/* ---------- Breite Bildschirme ---------- */
+
+@media (min-width: 48rem) {
+  .start {
+    padding: 0 3rem 3rem;
+  }
+
+  .start-card {
+    width: 37.5rem;
+    padding: 2rem 2rem 1.6rem;
+    gap: 0.8rem;
+  }
+
+  .start-card p {
+    font-size: 1.15rem;
+  }
+
+  .go {
+    width: 22rem;
+  }
+
+  .start-place {
+    top: auto;
+    bottom: 1.4rem;
+    right: 3rem;
+  }
+
+  .question {
+    padding: 2rem 2.2rem 1.6rem;
+  }
+
+  .result-hero {
+    padding: 1rem 3rem 2.2rem;
+  }
+}
+
+/* ---------- Schmale Bildschirme ---------- */
+
 @media (max-width: 30rem) {
+  .info-button {
+    padding: 0.3rem;
+  }
+
+  .info-button-text {
+    display: none;
+  }
+
+  .progress-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .chart {
     padding: 0.6rem;
   }
@@ -1011,12 +1645,295 @@ select {
     padding: 0.4rem 0.15rem;
   }
 
-  .info-button {
-    padding: 0.35rem 0.4rem;
+  .question-nav .next {
+    padding-left: 0.95rem;
   }
 
-  .question-nav .next,
-  .question-nav .back {
-    padding: 0.7rem 1rem;
+  .back,
+  .next-quiet {
+    padding: 0.65rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-photo,
+  .path {
+    transition: none;
+  }
+
+  .path-body {
+    animation: none;
+  }
+}
+
+/* ---------- Rückmeldung bei Maus und Druck ---------- */
+
+/*
+ * Hauptknöpfe („Antippen und loslegen“, „Was passiert mit der Erde?“ …):
+ * Beim Drüberfahren läuft die Motivfarbe von links nach rechts hinein, die Schrift
+ * wird weiß, der Pfeilkreis weiß mit schwarzem Pfeil. Beim Drücken gibt der Knopf nach.
+ */
+.go,
+.next {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.3s ease,
+    transform 0.12s ease;
+}
+
+.go::before,
+.next::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--motiv);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.go-arrow,
+.next-arrow {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .go:hover::before,
+  .next:not(:disabled):hover::before {
+    transform: scaleX(1);
+  }
+
+  .go:hover,
+  .next:not(:disabled):hover {
+    color: #fff;
+  }
+
+  .go:hover .go-arrow,
+  .next:not(:disabled):hover .next-arrow {
+    background: #fff;
+    color: #111;
+  }
+}
+
+.go:focus-visible::before,
+.next:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.go:focus-visible,
+.next:focus-visible {
+  color: #fff;
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.sheet .next:focus-visible {
+  outline-color: var(--motiv);
+}
+
+.go:focus-visible .go-arrow,
+.next:focus-visible .next-arrow {
+  background: #fff;
+  color: #111;
+}
+
+.go:active,
+.next:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Zurück: leise Füllung und etwas größer. */
+.back {
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    background: var(--flaeche-leise);
+    transform: scale(1.04);
+  }
+}
+
+.back:active {
+  transform: scale(0.96);
+}
+
+/* „So rechnen wir“: Schwarz und Weiß tauschen, leicht größer. */
+.info-button {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.info-button > span:first-child {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .info-button:hover {
+    background: #fff;
+    color: #111;
+    transform: scale(1.07);
+  }
+
+  .info-button:hover > span:first-child {
+    background: #111;
+    color: #fff;
+  }
+}
+
+.info-button:active {
+  transform: scale(0.95);
+}
+
+/* Weg-Karten: wachsen beim Drüberfahren ein wenig. */
+.path {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .path:hover {
+    transform: scale(1.015);
+  }
+
+  .path:not([data-open='true']):hover {
+    background: color-mix(in srgb, var(--pfad) 46%, rgb(255 255 255 / 0.08));
+  }
+
+  .path-eigen:not([data-open='true']):hover {
+    background: rgb(255 255 255 / 0.16);
+  }
+}
+
+.path-head:active .path-index {
+  transform: scale(0.9);
+}
+
+/* Gewählter, aber zugeklappter Weg. */
+.path[data-chosen='true']:not([data-open='true']) {
+  border: 2px solid var(--pfad);
+}
+
+.path-chosen {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--pfad);
+  color: var(--pfad-text);
+}
+
+/* Kleine Knöpfe (Städte, Zeiträume, Wege, Zoom). */
+.chip,
+.search button {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+@media (hover: hover) {
+  .chip:not(:disabled):hover,
+  .search button:not(:disabled):hover {
+    transform: scale(1.05);
+  }
+
+  .chip:not(:disabled):not([aria-checked='true']):hover {
+    border-color: var(--text);
+  }
+
+  .progress button:not(:disabled):hover {
+    color: #fff;
+  }
+}
+
+.chip:not(:disabled):active,
+.search button:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* Meilensteine eines Weges */
+.milestones h3 {
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.milestones ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.milestones > ol > li {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--linie);
+}
+
+.milestone-year {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.milestones ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+.milestones strong {
+  color: var(--text);
+}
+
+.milestones-none {
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finale-link,
+  .finale-link .next-arrow,
+  .go,
+  .next,
+  .go::before,
+  .next::before,
+  .back,
+  .info-button,
+  .path,
+  .chip {
+    transition: none;
+  }
+
+  .path:hover,
+  .chip:hover,
+  .back:hover,
+  .info-button:hover {
+    transform: none;
   }
 }

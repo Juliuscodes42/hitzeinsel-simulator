@@ -153,13 +153,15 @@ export const LEVELS: readonly Level[] = [
   {
     id: 'weiter',
     name: 'Weiter wie bisher',
-    description: 'Die Welt macht weiter wie heute. Der Ausstoß sinkt nur langsam.',
+    description:
+      'Die Welt macht weiter wie heute. Kohle, Öl und Gas bleiben die wichtigsten Energiequellen, Solar- und Windparks kommen nur langsam dazu. Der Ausstoß sinkt um etwa 0,5 % pro Jahr.',
     plan: { targets: allSectors(null), removal: 0, removalYear: 2060 },
   },
   {
     id: 'zusagen',
     name: 'Versprechen gehalten',
-    description: 'Alle Länder halten ihre Zusagen. Die meisten Bereiche sind um 2060 umgestellt.',
+    description:
+      'Alle Länder halten, was sie versprochen haben: Strom kommt bis 2050 aus Sonne, Wind und Wasser, Autos und Heizungen sind bis 2060 umgestellt.',
     plan: {
       targets: allSectors(2060, { strom: 2050, foerderung: 2050, wald: 2050, industrie: 2065, landwirtschaft: 2070 }),
       removal: 4,
@@ -169,7 +171,8 @@ export const LEVELS: readonly Level[] = [
   {
     id: 'schnell',
     name: 'Schneller Umbau',
-    description: 'Strom ist 2040 sauber, fast alles andere um 2050.',
+    description:
+      'Die Welt beeilt sich: Ab 2040 kommt Strom nur noch aus erneuerbaren Energien. Heizungen und Autos folgen bis 2050, die Industrie bis 2055.',
     plan: {
       targets: allSectors(2050, { strom: 2040, foerderung: 2040, wald: 2040, gebaeude: 2045, industrie: 2055, landwirtschaft: 2060 }),
       removal: 6,
@@ -179,7 +182,8 @@ export const LEVELS: readonly Level[] = [
   {
     id: 'sofort',
     name: 'Alles sofort',
-    description: 'Die Welt baut so schnell um, wie es technisch denkbar ist.',
+    description:
+      'Die Welt baut so schnell um, wie es technisch denkbar ist: Ab 2035 ist der Strom sauber, Verkehr und Heizen ab 2040, sogar die Industrie bis 2045.',
     plan: {
       targets: allSectors(2040, { strom: 2035, foerderung: 2035, wald: 2035, industrie: 2045, landwirtschaft: 2050 }),
       removal: 8,

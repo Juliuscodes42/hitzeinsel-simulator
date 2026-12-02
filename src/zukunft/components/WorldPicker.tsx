@@ -1,4 +1,5 @@
-import { CUSTOM, PATHS } from '../model/paths.ts'
+import { useState } from 'react'
+import { CUSTOM, milestones, PATHS } from '../model/paths.ts'
 import { type Plan, REMOVAL_LEVELS, type RemovalLevel, SECTORS, type SectorId } from '../model/sectors.ts'
 import type { WorldResult } from '../model/scenario.ts'
 
@@ -14,22 +15,72 @@ interface Props {
   onCustom: (plan: Plan) => void
 }
 
-/** Frage 2: Welchen Weg geht die Welt? Karten sind zu, bis man eine antippt. */
+/** Was ein Weg konkret bedeutet, Jahr für Jahr. */
+function Milestones({ plan }: { plan: Plan }) {
+  const list = milestones(plan)
+  if (list.length === 0) {
+    return (
+      <p className="milestones-none">
+        Kein Bereich wird gezielt umgebaut. Kraftwerke, Autos und Heizungen laufen weiter mit Kohle, Öl und Gas.
+      </p>
+    )
+  }
+  return (
+    <div className="milestones">
+      <h3>Was konkret passiert</h3>
+      <ol>
+        {list.map((m) => (
+          <li key={m.year}>
+            <span className="milestone-year">bis {m.year}</span>
+            <ul>
+              {m.items.map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}:</strong> {item.measure}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+/**
+ * Frage 2: Welchen Weg geht die Welt? Antippen klappt eine Karte auf und wählt den Weg,
+ * nochmal Antippen klappt sie wieder zu (der Weg bleibt gewählt).
+ * Die Farbe läuft von Rot (weiter wie bisher) bis Grün (alles sofort); siehe .path-<id> im CSS.
+ */
 export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Props) {
+  const [openId, setOpenId] = useState<string | null>(levelId)
   const setTarget = (id: SectorId, value: string) =>
     onCustom({ ...custom, targets: { ...custom.targets, [id]: value === 'nie' ? null : Number(value) } })
 
   return (
-    <div className="paths" role="radiogroup" aria-label="Weg der Welt">
+    <div className="paths" role="group" aria-label="Weg der Welt">
       {PATHS.map((p, index) => {
-        const open = levelId === p.id
+        const open = openId === p.id
+        const chosen = levelId === p.id
         const r = results[p.id]
         const end = r.warming[r.warming.length - 1]
         return (
-          <div key={p.id} className={`path path-${p.id}`} data-open={open}>
-            <button type="button" role="radio" aria-checked={open} className="path-head" onClick={() => onLevel(p.id)}>
+          <div key={p.id} className={`path path-${p.id}`} data-open={open} data-chosen={chosen}>
+            <button
+              type="button"
+              aria-expanded={open}
+              className="path-head"
+              onClick={() => {
+                if (open) {
+                  setOpenId(null)
+                } else {
+                  setOpenId(p.id)
+                  onLevel(p.id)
+                }
+              }}
+            >
               <span className="path-index">{index + 1}</span>
               <span className="path-name">{p.name}</span>
+              {chosen && !open && <span className="path-chosen">gewählt</span>}
               <span className="path-chevron" aria-hidden="true">
                 {open ? '–' : '+'}
               </span>
@@ -47,6 +98,7 @@ export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Pro
                     wärmer im Jahr 2100
                   </span>
                 </div>
+                {p.plan && <Milestones plan={p.plan} />}
                 {p.id === CUSTOM && (
                   <div className="sectors">
                     {SECTORS.map((s) => (
@@ -110,7 +162,7 @@ export function PathSwitch({ levelId, onLevel }: SwitchProps) {
             type="button"
             role="radio"
             aria-checked={levelId === p.id}
-            className="chip chip-small"
+            className={`chip chip-small path-chip path-${p.id}`}
             onClick={() => onLevel(p.id)}
           >
             {p.name}

@@ -1,10 +1,13 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { CitySeasons } from './components/CitySeasons.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
+import { PressButton } from './components/PressButton.tsx'
 import { EmissionChart, WarmingChart } from './components/WarmingChart.tsx'
 import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
 import { loadExampleCity, loadLiveCity } from './data/cities.ts'
+import { DAMAGED_ABOVE, pickTheme } from './data/themes.ts'
 import type { CityRecord } from './model/cityClimate.ts'
 import { ageMessage, CLAIM, cityMessages } from './model/messages.ts'
 import { CUSTOM, pathName } from './model/paths.ts'
@@ -20,6 +23,7 @@ type HorizonChoice = '2050' | '2100' | 'alter'
 const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
 
 const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')} °C`
+const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
 
 interface QuestionProps {
   index: number
@@ -27,11 +31,13 @@ interface QuestionProps {
   lead: ReactNode
   children: ReactNode
   footer?: ReactNode
+  wide?: boolean
 }
 
-function Question({ index, title, lead, children, footer }: QuestionProps) {
+/** Eine Frage auf einer Milchglas-Karte über dem unscharfen Foto. */
+function Question({ index, title, lead, children, footer, wide }: QuestionProps) {
   return (
-    <section className="question" aria-labelledby={`question-${index}`}>
+    <section className={`question glass${wide ? ' question-wide' : ''}`} aria-labelledby={`question-${index}`}>
       <p className="question-kicker">
         Frage {index + 1} von {STEPS.length}
       </p>
@@ -46,6 +52,8 @@ function Question({ index, title, lead, children, footer }: QuestionProps) {
 }
 
 export default function App() {
+  const [theme] = useState(() => pickTheme())
+  const [started, setStarted] = useState(false)
   const [step, setStep] = useState(0)
   const [selection, setSelection] = useState<CitySelection | null>(null)
   const [city, setCity] = useState<CityRecord | null>(null)
@@ -57,10 +65,32 @@ export default function App() {
   const [custom, setCustom] = useState<Plan>(START_PLAN)
   const [horizon, setHorizon] = useState<HorizonChoice>('2100')
   const [age, setAge] = useState('')
+  const [ended, setEnded] = useState(false)
 
   function goTo(next: number) {
+    setEnded(false)
     setStep(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function finish() {
+    setEnded(true)
+    window.scrollTo({ top: 0 })
+  }
+
+  /** Alles zurück auf Anfang, für die nächste Person. Das Motiv bleibt für den Besuch gleich. */
+  function restart() {
+    setEnded(false)
+    setStarted(false)
+    setStep(0)
+    setSelection(null)
+    setCity(null)
+    setCityError(null)
+    setLevelId(null)
+    setCustom(START_PLAN)
+    setHorizon('2100')
+    setAge('')
+    window.scrollTo({ top: 0 })
   }
 
   function selectCity(next: CitySelection) {
@@ -100,6 +130,8 @@ export default function App() {
   )
   const chosen = levelId ? results[levelId] : null
   const chosenName = levelId ? pathName(levelId) : ''
+  const endWarming = chosen ? chosen.warming[chosen.warming.length - 1] : null
+  const damaged = started && endWarming !== null && endWarming.best > DAMAGED_ABOVE
 
   const ageInfo = ageMessage(Number(age), CURRENT_YEAR)
   const period =
@@ -124,17 +156,20 @@ export default function App() {
       chosenName,
       neutralYear: chosen.neutralYear,
     })
-    return { today, future, messages }
+    return { today, future, current, fastest, messages }
   }, [city, chosen, period.from, period.to, period.label, chosenName])
 
   /** Bis zu welcher Frage man schon springen darf. */
   const reachable = !city ? 0 : !chosen ? 1 : 3
   const cityName = city?.name ?? 'deinem Ort'
+  const showResult = started && !ended && step === 3 && chosen && levelId
+  const showEnd = started && ended && cityView !== null
+  const screen = !started ? 'start' : showEnd ? 'end' : showResult ? 'result' : 'question'
 
   const next = (label: string, disabled = false) => (
-    <button type="button" className="next" disabled={disabled} onClick={() => goTo(step + 1)}>
-      {label} <span aria-hidden="true">→</span>
-    </button>
+    <PressButton className="next" disabled={disabled} onPress={() => goTo(step + 1)}>
+      {label} <span className="next-arrow" aria-hidden="true">→</span>
+    </PressButton>
   )
   const back = (
     <button type="button" className="back" onClick={() => goTo(step - 1)}>
@@ -143,48 +178,83 @@ export default function App() {
   )
 
   return (
-    <div className="page">
+    <div
+      className="app"
+      data-screen={screen}
+      style={{ '--motiv': theme.accent } as CSSProperties}
+    >
+      <Backdrop
+        theme={theme}
+        damaged={damaged && !showEnd}
+        loadDamaged={started}
+        mode={screen === 'question' ? 'blur' : 'sharp'}
+      />
+
       <header className="topbar">
-        <button type="button" className="brand" onClick={() => goTo(0)}>
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            setEnded(false)
+            setStarted(false)
+            window.scrollTo({ top: 0 })
+          }}
+        >
           Wozu Zukunft?
         </button>
-        <InfoButton />
+        <InfoButton theme={theme} />
       </header>
 
-      <nav className="progress" aria-label="Fortschritt">
-        <ol>
-          {STEPS.map((label, i) => (
-            <li key={label}>
-              <button
-                type="button"
-                aria-current={step === i ? 'step' : undefined}
-                data-done={i < step}
-                disabled={i > reachable}
-                onClick={() => goTo(i)}
-              >
-                <span className="progress-dot">{i + 1}</span>
-                <span className="progress-label">{label}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {!started && (
+        <main className="start">
+          <p className="start-place">{theme.photo.place}</p>
+          <section className="start-card glass" aria-labelledby="start-title">
+            <h1 id="start-title">{theme.headline}</h1>
+            <p>{theme.sub}</p>
+            <PressButton className="go" onPress={() => setStarted(true)}>
+              Antippen und loslegen <span className="go-arrow" aria-hidden="true">→</span>
+            </PressButton>
+          </section>
+        </main>
+      )}
 
-      <main>
-        {step === 0 && (
+      {started && !showEnd && (
+        <nav className="progress" aria-label="Fortschritt">
+          <ol>
+            {STEPS.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  aria-current={step === i ? 'step' : undefined}
+                  data-done={i < step}
+                  disabled={i > reachable}
+                  onClick={() => goTo(i)}
+                >
+                  <span className="progress-label">{label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      {started && step === 0 && (
+        <main className="stage">
           <Question
             index={0}
             title="Wo wirst du alt?"
-            lead="Der Ort, an dem du wohnst. Die Stadt, in die du mal ziehen willst. Oder das Dorf deiner Großeltern. Such dir einen Ort aus, der dir etwas bedeutet. Wir zeigen dir, wie sich Sommer und Winter dort anfühlen werden."
+            lead="Der Ort, an dem du wohnst. Die Stadt, in die du mal ziehen willst. Oder das Dorf deiner Großeltern. Such dir einen Ort aus, der dir etwas bedeutet."
             footer={city && !loading ? next(`Weiter mit ${city.name}`) : undefined}
           >
             <CityPicker selected={selection} onSelect={selectCity} busy={loading} />
             {loading && <p className="hint">Lade das Wetter seit 1961 …</p>}
             {cityError && <p className="error">{cityError}</p>}
           </Question>
-        )}
+        </main>
+      )}
 
-        {step === 1 && (
+      {started && step === 1 && (
+        <main className="stage">
           <Question
             index={1}
             title="Welchen Weg geht die Welt?"
@@ -198,16 +268,19 @@ export default function App() {
           >
             <WorldPicker levelId={levelId} onLevel={setLevelId} results={results} custom={custom} onCustom={setCustom} />
           </Question>
-        )}
+        </main>
+      )}
 
-        {step === 2 && chosen && levelId && (
+      {started && step === 2 && chosen && levelId && endWarming && (
+        <main className="stage">
           <Question
             index={2}
+            wide
             title="Was passiert mit der Erde?"
             lead={
               <>
-                Bei „{chosenName}“ wird die Erde bis 2100 um <strong>{degrees(chosen.warming[chosen.warming.length - 1].best)}</strong>{' '}
-                wärmer als vor der Industrialisierung. Heute sind es schon {degrees(1.36)}.
+                Bei „{chosenName}“ wird die Erde bis 2100 um <strong>{degrees(endWarming.best)}</strong> wärmer als vor
+                der Industrialisierung. Heute sind es schon {degrees(1.36)}.
               </>
             }
             footer={
@@ -227,10 +300,9 @@ export default function App() {
                 <span className="fact-label">höchste Erwärmung bis 2100</span>
               </div>
               <div className="fact">
-                <span className="fact-value">{degrees(chosen.warming[chosen.warming.length - 1].best)}</span>
+                <span className="fact-value">{degrees(endWarming.best)}</span>
                 <span className="fact-label">
-                  im Jahr 2100, wahrscheinlich {degrees(chosen.warming[chosen.warming.length - 1].low)} bis{' '}
-                  {degrees(chosen.warming[chosen.warming.length - 1].high)}
+                  im Jahr 2100, wahrscheinlich {degrees(endWarming.low)} bis {degrees(endWarming.high)}
                 </span>
               </div>
             </div>
@@ -269,22 +341,39 @@ export default function App() {
             <EmissionChart chosen={chosen} chosenName={chosenName} reference={LEVEL_RESULTS.weiter} />
             <PathSwitch levelId={levelId} onLevel={setLevelId} />
           </Question>
-        )}
+        </main>
+      )}
 
-        {step === 3 && chosen && levelId && (
-          <Question
-            index={3}
-            title={`Was passiert in ${cityName}?`}
-            lead="Das ist kein Wetterbericht für morgen. Es ist der Wetterbericht für dein Leben."
-            footer={
-              <>
-                {back}
-                <button type="button" className="next next-quiet" onClick={() => goTo(1)}>
-                  Anderen Weg wählen
-                </button>
-              </>
-            }
-          >
+      {showResult && (
+        <main className="result">
+          <div className="result-hero">
+            {/* Dunkle Karte, damit die Zahl auch über Schnee und hellem Himmel lesbar bleibt. */}
+            <div className="result-badge glass">
+              <span className="result-place">
+                {cityName}, {period.label}
+              </span>
+              {cityView && (
+                <>
+                  <span className="result-number">{count(cityView.future.best.hotDays)}</span>
+                  <span className="result-unit">Hitzetage im Jahr</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <section className="sheet" aria-labelledby="question-3">
+            <p className="photo-caption">
+              Bild: {damaged ? theme.damaged.place : theme.photo.place}.
+              {damaged && ' Solche Bilder werden häufiger, wenn die Erde mehr als 2 °C wärmer wird.'}
+            </p>
+            <PathSwitch levelId={levelId} onLevel={setLevelId} />
+
+            <p className="question-kicker">Frage 4 von 4</p>
+            <h1 id="question-3" className="question-title">
+              Was passiert in {cityName}?
+            </h1>
+            <p className="question-lead">Das ist kein Wetterbericht für morgen. Es ist der Wetterbericht für dein Leben.</p>
+
             <div className="horizon">
               <div className="chips" role="radiogroup" aria-label="Zeitraum">
                 {HORIZONS.map((h) => (
@@ -350,18 +439,68 @@ export default function App() {
                 </p>
               </>
             )}
-            <PathSwitch levelId={levelId} onLevel={setLevelId} />
-            <p className="claim">{CLAIM}</p>
-          </Question>
-        )}
-      </main>
+            <div className="result-nav">
+              {back}
+              <PressButton className="finale-link" onPress={finish}>
+                <span className="finale-link-text">{CLAIM}</span>
+                <span className="next-arrow" aria-hidden="true">
+                  →
+                </span>
+              </PressButton>
+              <PressButton className="next next-quiet" onPress={() => goTo(1)}>
+                Anderen Weg wählen
+              </PressButton>
+            </div>
 
-      <footer className="footer">
-        <p>
-          Ein Jugend-forscht-Projekt 2027. Unser früheres Projekt, der{' '}
-          <a href="./stadtplanung.html">Hitzeinsel-Simulator für Stadtviertel</a>, ist weiter erreichbar.
-        </p>
-      </footer>
+            <footer className="footer">
+              <p>
+                Ein Jugend-forscht-Projekt 2027. Unser früheres Projekt, der{' '}
+                <a href="./stadtplanung.html">Hitzeinsel-Simulator für Stadtviertel</a>, ist weiter erreichbar.
+              </p>
+            </footer>
+          </section>
+        </main>
+      )}
+
+      {showEnd && cityView && (
+        <main className="end">
+          <section className="end-card glass" aria-labelledby="end-title">
+            <p className="end-kicker">Zum Schluss</p>
+            <h1 id="end-title">{CLAIM}</h1>
+            <ul className="end-points">
+              <li>
+                <strong>Deine Entscheidungen zählen.</strong> Wie du lebst, was du wählst und wo du mitredest, bestimmt
+                den Weg mit.
+              </li>
+              <li>
+                <strong>Noch ist nichts entschieden.</strong> Welchen Weg die Welt geht, entscheidet sich in den
+                nächsten Jahren, also in deiner Zeit.
+              </li>
+              <li>
+                <strong>Das Wetter ändert sich spürbar.</strong> In {cityName} gab es früher{' '}
+                {count(cityView.today.past.hotDays)} Hitzetage im Jahr, heute {count(cityView.today.present.hotDays)}.{' '}
+                {sentenceStart(period.label)} sind es je nach Weg {count(cityView.fastest.best.hotDays)} bis{' '}
+                {count(cityView.current.best.hotDays)}.
+              </li>
+              <li>
+                <strong>Wer nach uns kommt, profitiert.</strong> Jeder Wald, den wir schützen, und jede Tonne CO₂, die
+                wir einsparen, hilft der Generation nach uns.
+              </li>
+            </ul>
+            <PressButton className="go" onPress={restart}>
+              Nochmal von vorn <span className="go-arrow" aria-hidden="true">↺</span>
+            </PressButton>
+          </section>
+          <p className="end-thanks">Vielen Dank für deine Teilnahme!</p>
+          <p className="end-place">Bild: {theme.photo.place}</p>
+        </main>
+      )}
     </div>
   )
+}
+
+/** „um 2100“ → „Um 2100“, „wenn du 70 bist“ → „Wenn du 70 bist,“ */
+function sentenceStart(label: string) {
+  const capital = label.charAt(0).toUpperCase() + label.slice(1)
+  return label.startsWith('wenn') ? `${capital},` : capital
 }

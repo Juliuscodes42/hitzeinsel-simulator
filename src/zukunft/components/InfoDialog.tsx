@@ -1,12 +1,13 @@
 import { useRef } from 'react'
+import type { Theme } from '../data/themes.ts'
 
-/** Knopf oben rechts: öffnet „So rechnen wir“ mit Methode und Quellen. */
-export function InfoButton() {
+/** Knopf oben rechts: öffnet „So rechnen wir“ mit Methode, Quellen und Bildnachweis. */
+export function InfoButton({ theme }: { theme: Theme }) {
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <>
-      <button type="button" className="info-button" onClick={() => dialog.current?.showModal()}>
-        <span aria-hidden="true">i</span> So rechnen wir
+      <button type="button" className="info-button glass" onClick={() => dialog.current?.showModal()}>
+        <span aria-hidden="true">i</span> <span className="info-button-text">So rechnen wir</span>
       </button>
       <dialog
         ref={dialog}
@@ -61,6 +62,22 @@ export function InfoButton() {
               </a>{' '}
               (ERA5, CC BY 4.0); Ortssuche: OpenStreetMap/Nominatim
             </li>
+          </ul>
+          <h3>Fotos</h3>
+          <p className="sources-note">
+            Bei jedem Besuch zeigt die App ein anderes Motiv. Wird die Erde auf deinem Weg mehr als 2 °C wärmer, wechselt
+            das Foto zum Gegenbild.
+          </p>
+          <ul className="sources">
+            {[theme.photo, theme.damaged].map((p) => (
+              <li key={p.file}>
+                {p.place}:{' '}
+                <a href={p.url} target="_blank" rel="noreferrer">
+                  {p.title}
+                </a>
+                , {p.author}, {p.license}, Wikimedia Commons
+              </li>
+            ))}
           </ul>
         </div>
       </dialog>
