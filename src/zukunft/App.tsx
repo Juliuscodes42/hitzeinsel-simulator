@@ -3,6 +3,7 @@ import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { CitySeasons } from './components/CitySeasons.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
+import { MoneyBlock } from './components/MoneyBlock.tsx'
 import { PressButton } from './components/PressButton.tsx'
 import { EmissionChart, WarmingChart } from './components/WarmingChart.tsx'
 import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
@@ -339,6 +340,7 @@ export default function App() {
             </div>
 
             <EmissionChart chosen={chosen} chosenName={chosenName} reference={LEVEL_RESULTS.weiter} />
+            <MoneyBlock />
             <PathSwitch levelId={levelId} onLevel={setLevelId} />
           </Question>
         </main>

@@ -41,6 +41,14 @@ export function InfoButton({ theme }: { theme: Theme }) {
               1995–2024 aus dem Wetterarchiv.
             </li>
             <li>
+              <strong>Was es kostet:</strong> Die Geldzahlen rechnen wir nicht selbst aus, sondern übernehmen sie aus
+              Berichten der Internationalen Energieagentur (IEA), des Internationalen Währungsfonds (IWF), des IISD und
+              von IRENA, jeweils die neueste Zahl (2023 bis 2025). Subventionen kann man unterschiedlich zählen: nur
+              direkte Hilfen, dazu Geld staatlicher Firmen, oder dazu Kosten von Abgasen und Klimaschäden, die nicht im
+              Preis stecken. Darum zeigen wir alle drei. Laut Weltklimarat ist der Nutzen, die Erwärmung auf 2 °C zu
+              begrenzen, in den meisten Studien größer als die Kosten.
+            </li>
+            <li>
               <strong>Stimmt das?</strong> Wir haben aus 1961–1990 die Jahre 1995–2024 vorhergesagt. Frost- und
               Schneetage passen gut. Hitzetage sind in Wirklichkeit stärker gestiegen als vorhergesagt: Bei Hitze sind
               unsere Zukunftszahlen eher zu niedrig.
@@ -54,6 +62,11 @@ export function InfoButton({ theme }: { theme: Theme }) {
             <li>UNEP Emissions Gap Report 2024 und 2025</li>
             <li>RCMIP-Szenarien (Nicholls et al. 2020)</li>
             <li>HadCRUT5, Met Office Hadley Centre</li>
+            <li>IEA: World Energy Investment 2025; Net Zero Roadmap 2023</li>
+            <li>IWF: Underpriced and Overused, Fossil Fuel Subsidies Data 2025 Update</li>
+            <li>IISD: The Cost of Fossil Fuel Reliance (2024)</li>
+            <li>IRENA: Renewable Power Generation Costs in 2024</li>
+            <li>IPCC AR6, Arbeitsgruppe III (2022): Kosten und Nutzen des Klimaschutzes</li>
             <li>Deutscher Wetterdienst, Gebietsmittel Deutschland</li>
             <li>
               Wetterdaten:{' '}
