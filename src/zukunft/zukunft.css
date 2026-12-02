@@ -80,76 +80,183 @@ select {
   white-space: nowrap;
 }
 
-/* ---------- Seite ---------- */
+/* ---------- Kopfzeile und Fortschritt ---------- */
 
 .page {
-  max-width: 64rem;
+  max-width: 60rem;
   margin: 0 auto;
   padding: 0 1rem 3rem;
 }
 
-.hero {
-  padding: 3rem 0 2rem;
-}
-
-.kicker {
-  color: var(--text-leise);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hero h1 {
-  font-size: clamp(2.4rem, 7vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin-top: 0.3rem;
-}
-
-.lead {
-  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
-  margin-top: 0.75rem;
-  max-width: 38rem;
-}
-
-.claim {
-  margin-top: 1rem;
-  font-weight: 600;
-  color: var(--hitze);
-}
-
-main {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.step {
-  background: var(--flaeche);
-  border: 1px solid var(--linie);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.step h2 {
-  font-size: 1.3rem;
+.topbar {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.6rem;
+  gap: 1rem;
+  padding: 1rem 0 0.5rem;
 }
 
-.step-number {
+.brand {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.info-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.info-button span {
   display: inline-grid;
   place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
+  width: 1.4rem;
+  height: 1.4rem;
   border-radius: 50%;
   background: var(--text);
   color: var(--flaeche);
-  font-size: 0.95rem;
-  flex: none;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+
+.progress ol {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+
+.progress button {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  cursor: pointer;
+  color: var(--text-leise);
+  font-size: 0.85rem;
+}
+
+.progress button::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linie);
+}
+
+.progress button[data-done='true']::before,
+.progress button[aria-current='step']::before {
+  background: var(--hitze);
+}
+
+.progress button[aria-current='step'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.progress button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.progress-dot {
+  display: none;
+}
+
+/* ---------- Fragen ---------- */
+
+.question {
+  display: grid;
+  gap: 1rem;
+}
+
+.question-kicker {
+  color: var(--hitze);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.question-title {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.question-lead {
+  font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+  max-width: 40rem;
+  color: var(--text-leise);
+}
+
+.question-lead strong {
+  color: var(--text);
+}
+
+.question-body {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+  min-width: 0;
+}
+
+.question-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linie);
+}
+
+.question-nav .next:only-child {
+  margin-left: auto;
+}
+
+.next,
+.back {
+  border-radius: 999px;
+  padding: 0.75rem 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.next {
+  border: none;
+  background: var(--text);
+  color: var(--flaeche);
+}
+
+.next:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.next-quiet,
+.back {
+  border: 1px solid var(--linie);
+  background: var(--flaeche);
+  color: var(--text);
 }
 
 .hint {
@@ -162,6 +269,12 @@ main {
   font-weight: 600;
 }
 
+.claim {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--hitze);
+}
+
 /* ---------- Auswahlknöpfe ---------- */
 
 .chips {
@@ -172,13 +285,19 @@ main {
 
 .chip {
   border: 1px solid var(--linie);
-  background: var(--flaeche-leise);
+  background: var(--flaeche);
   border-radius: 999px;
-  padding: 0.45rem 1rem;
+  padding: 0.5rem 1.1rem;
   cursor: pointer;
 }
 
-.chip[aria-checked='true'] {
+.chip-small {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.chip[aria-checked='true'],
+.chip[aria-pressed='true'] {
   background: var(--text);
   color: var(--flaeche);
   border-color: var(--text);
@@ -189,28 +308,41 @@ main {
   cursor: default;
 }
 
+/* ---------- Ort ---------- */
+
+.city-picker {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .search {
   display: flex;
   gap: 0.5rem;
-  max-width: 28rem;
+  max-width: 32rem;
 }
 
-.search input,
-.age input {
+.search input {
   flex: 1;
   min-width: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--linie);
-  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  font-size: 1.1rem;
+  border: 2px solid var(--linie);
+  border-radius: 0.75rem;
   background: var(--flaeche);
 }
 
+.search input:focus {
+  outline: none;
+  border-color: var(--akzent);
+}
+
 .search button {
-  padding: 0.5rem 1rem;
+  padding: 0.85rem 1.2rem;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: var(--akzent);
   color: var(--akzent-text);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -219,16 +351,17 @@ main {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  max-width: 32rem;
 }
 
 .hits button {
   width: 100%;
   text-align: left;
   border: 1px solid var(--linie);
-  background: var(--flaeche-leise);
-  border-radius: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  background: var(--flaeche);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
   cursor: pointer;
 }
 
@@ -237,89 +370,114 @@ main {
   font-size: 0.85rem;
 }
 
-.city-picker {
+/* ---------- Wege der Welt ---------- */
+
+.paths {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
-/* ---------- Stufen ---------- */
-
-.world-picker {
-  display: grid;
-  gap: 1rem;
-}
-
-.levels {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.75rem;
-}
-
-.level {
-  display: grid;
-  gap: 0.4rem;
-  align-content: start;
-  text-align: left;
+.path {
   border: 2px solid var(--linie);
-  background: var(--flaeche-leise);
   border-radius: var(--radius);
-  padding: 0.9rem;
+  background: var(--flaeche);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.path[data-open='true'] {
+  border-color: var(--hitze);
+}
+
+.path-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: none;
+  background: none;
+  padding: 1rem 1.1rem;
+  text-align: left;
   cursor: pointer;
 }
 
-.level[aria-checked='true'] {
-  border-color: var(--akzent);
-  background: var(--flaeche);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--akzent) 20%, transparent);
+.path-index {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--flaeche-leise);
+  font-weight: 700;
+  flex: none;
 }
 
-.level-name {
+.path[data-open='true'] .path-index {
+  background: var(--hitze);
+  color: #fff;
+}
+
+.path-name {
+  flex: 1;
   font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.path-chevron {
+  font-size: 1.4rem;
+  color: var(--text-leise);
+  width: 1.5rem;
+  text-align: center;
+}
+
+.path-body {
+  padding: 0 1.1rem 1.1rem;
+  display: grid;
+  gap: 0.9rem;
+  animation: aufklappen 0.25s ease-out;
+}
+
+@keyframes aufklappen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-body {
+    animation: none;
+  }
+}
+
+.path-text {
   font-size: 1.05rem;
 }
 
-.level-text {
-  font-size: 0.9rem;
-  color: var(--text-leise);
-}
-
-.level-facts {
+.path-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-top: 0.2rem;
-}
-
-.fold {
-  border: 1px solid var(--linie);
-  border-radius: var(--radius);
-}
-
-.fold summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.fold-note {
-  color: var(--text-leise);
-  font-weight: 400;
-}
-
-.fold-body {
-  padding: 0 1rem 1rem;
-  display: grid;
   gap: 0.75rem;
+}
+
+.path-facts span {
+  display: grid;
+  padding: 0.6rem 0.9rem;
+  background: var(--flaeche-leise);
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.path-facts strong {
+  font-size: 1.5rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .sectors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 0.75rem;
 }
 
@@ -355,6 +513,19 @@ main {
   background: var(--flaeche);
 }
 
+.path-switch {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+}
+
+.path-switch-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
 /* ---------- Erde ---------- */
 
 .facts {
@@ -368,7 +539,8 @@ main {
   gap: 0.2rem;
   padding: 0.9rem;
   border-radius: 0.6rem;
-  background: var(--flaeche-leise);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
 }
 
 .fact-value {
@@ -382,25 +554,54 @@ main {
   color: var(--text-leise);
 }
 
-.charts {
-  display: grid;
-  gap: 1rem;
-}
-
 .chart {
   margin: 0;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  min-width: 0;
 }
 
 .chart svg {
   width: 100%;
   height: auto;
   display: block;
+  user-select: none;
 }
 
+.warming-chart svg {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.warming-chart svg:active {
+  cursor: grabbing;
+}
+
+.chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.zoom-buttons {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.zoom-buttons .chip {
+  min-width: 2.2rem;
+  font-weight: 700;
+}
+
+.chart-help,
 .chart figcaption {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-leise);
 }
 
@@ -416,6 +617,11 @@ main {
 
 .chart .axis {
   fill: var(--text-leise);
+  font-size: 13px;
+}
+
+.chart .axis-title {
+  fill: var(--text-leise);
   font-size: 12px;
 }
 
@@ -426,12 +632,24 @@ main {
 
 .chart .goal-label {
   fill: var(--ziel);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .chart .today {
   stroke: var(--text-leise);
   stroke-dasharray: 3 3;
+}
+
+.chart .today-dot {
+  fill: var(--gemessen);
+  stroke: var(--flaeche);
+  stroke-width: 2;
+}
+
+.chart .today-label {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .chart .observed {
@@ -464,8 +682,56 @@ main {
   stroke-width: 3;
 }
 
-.chart .projection-dot {
+.chart .label-chosen {
   fill: var(--hitze);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart .label-chosen-dot {
+  fill: var(--hitze);
+}
+
+.chart .label-reference {
+  fill: var(--text-leise);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart .label-reference-dot {
+  fill: var(--text-leise);
+}
+
+.chart .label-small {
+  fill: var(--text-leise);
+  font-size: 11px;
+}
+
+.chart .tooltip-line {
+  stroke: var(--text);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.chart .tooltip-dot {
+  fill: var(--text);
+}
+
+.chart .tooltip-box {
+  fill: var(--flaeche);
+  stroke: var(--linie);
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.15));
+}
+
+.chart .tooltip-year {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chart .tooltip-text {
+  fill: var(--text);
+  font-size: 12px;
 }
 
 .chart .emission-area {
@@ -484,11 +750,51 @@ main {
 
 .chart .neutral-label {
   fill: var(--akzent);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-/* ---------- Stadt ---------- */
+.explain {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--flaeche-leise);
+}
+
+.explain h2 {
+  font-size: 1.05rem;
+}
+
+.explain ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.key {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  vertical-align: middle;
+  border-top: 3px solid;
+}
+
+.key-measured {
+  border-color: var(--gemessen);
+}
+
+.key-chosen {
+  border-color: var(--hitze);
+}
+
+.key-reference {
+  border-top: 2px dashed var(--text-leise);
+}
+
+/* ---------- Dein Ort ---------- */
 
 .horizon {
   display: grid;
@@ -504,31 +810,55 @@ main {
 }
 
 .age input {
-  flex: 0 0 5rem;
+  width: 5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linie);
+  border-radius: 0.5rem;
+  background: var(--flaeche);
 }
 
 .messages {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.9rem;
 }
 
 .message {
-  border-left: 4px solid var(--hitze);
-  background: var(--flaeche-leise);
-  border-radius: 0 0.6rem 0.6rem 0;
-  padding: 0.8rem 1rem;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-top: 5px solid var(--hitze);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.5rem;
+  align-content: start;
 }
 
-.message h3 {
-  font-size: 1.05rem;
+.message h2 {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .message p {
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   color: var(--text-leise);
+}
+
+.message-lead {
+  grid-column: 1 / -1;
+  background: var(--hitze-leise);
+  border-color: transparent;
+  border-top-color: var(--hitze);
+}
+
+.message-lead h2 {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+
+.message-lead p {
+  font-size: 1.05rem;
+  color: var(--text);
 }
 
 .seasons {
@@ -612,7 +942,44 @@ main {
   color: var(--text-leise);
 }
 
-/* ---------- Methode ---------- */
+/* ---------- Info-Fenster ---------- */
+
+.info-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  border: none;
+  border-radius: var(--radius);
+  padding: 0;
+  background: var(--flaeche);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+}
+
+.info-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.info-content {
+  padding: 1.25rem 1.4rem 1.5rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-close {
+  border: none;
+  background: var(--flaeche-leise);
+  border-radius: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
 
 .method {
   margin: 0;
@@ -622,23 +989,34 @@ main {
 }
 
 .sources {
-  font-size: 0.85rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
   color: var(--text-leise);
 }
 
 .footer {
-  margin-top: 2rem;
+  margin-top: 3rem;
   font-size: 0.9rem;
   color: var(--text-leise);
 }
 
 @media (max-width: 30rem) {
-  .step {
-    padding: 1rem;
+  .chart {
+    padding: 0.6rem;
   }
 
   .season th,
   .season td {
     padding: 0.4rem 0.15rem;
+  }
+
+  .info-button {
+    padding: 0.35rem 0.4rem;
+  }
+
+  .question-nav .next,
+  .question-nav .back {
+    padding: 0.7rem 1rem;
   }
 }

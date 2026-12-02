@@ -68,9 +68,11 @@ function Table({ title, rows, kind, past, present, future, whenLabel }: Props & 
                 <td>{format(present[row.key], row.unit)}</td>
                 <td className="future">
                   <strong>{format(future.best[row.key], row.unit)}</strong>
-                  <span className="range">
-                    {format(Math.min(a, b), row.unit)} bis {format(Math.max(a, b), row.unit)}
-                  </span>
+                  {format(Math.min(a, b), row.unit) !== format(Math.max(a, b), row.unit) && (
+                    <span className="range">
+                      {format(Math.min(a, b), row.unit)} bis {format(Math.max(a, b), row.unit)}
+                    </span>
+                  )}
                 </td>
               </tr>
             )
