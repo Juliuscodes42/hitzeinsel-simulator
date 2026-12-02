@@ -33,7 +33,7 @@ export function times(future: number, base: number): string | null {
   return ratio - whole > 0.15 ? `mehr als ${word} so viele` : `${word} so viele`
 }
 
-const degrees = (value: number) => `${value.toFixed(1).replace('.', ',')} °C`
+const degrees = (value: number) => `${value.toFixed(1).replace('.', ',')}\u00a0°C`
 
 /** Zeitangabe am Satzanfang: „Um 2100 hat …“ oder „Wenn du 70 bist, hat …“. */
 export function lead(when: string): string {

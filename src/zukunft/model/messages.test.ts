@@ -55,7 +55,7 @@ describe('Botschaften', () => {
       'Wenn du 70 bist, hat Berlin etwa 20 Hitzetage im Jahr.',
       'Es ist noch nicht entschieden.',
       'Der Winter verliert etwa 37 Frosttage.',
-      'Der heißeste Tag des Jahres: 32,0 °C.',
+      'Der heißeste Tag des Jahres: 32,0 °C.',
     ])
     expect(messages[0].detail).toContain('Das sind mehr als doppelt so viele wie heute.')
     expect(messages[1].detail).toContain('liegen, wenn du 70 bist, in Berlin etwa 9 Hitzetage')

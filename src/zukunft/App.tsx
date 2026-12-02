@@ -22,7 +22,7 @@ type HorizonChoice = '2050' | '2100' | 'alter'
 
 const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
 
-const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')} °C`
+const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
 const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
 
 interface QuestionProps {
@@ -451,13 +451,6 @@ export default function App() {
                 Anderen Weg wählen
               </PressButton>
             </div>
-
-            <footer className="footer">
-              <p>
-                Ein Jugend-forscht-Projekt 2027. Unser früheres Projekt, der{' '}
-                <a href="./stadtplanung.html">Hitzeinsel-Simulator für Stadtviertel</a>, ist weiter erreichbar.
-              </p>
-            </footer>
           </section>
         </main>
       )}

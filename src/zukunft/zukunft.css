@@ -465,12 +465,11 @@ select {
 
 /* ---------- Ende des Ergebnisses: Zurück, Schlussseite, anderer Weg ---------- */
 
+/* Schmal: Schlussknopf über die ganze Breite, darunter Zurück und Anderer Weg.
+   Breit (siehe unten): alle drei in einer Reihe, der Schlussknopf in der Mitte. */
 .result-nav {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas:
-    'finale finale'
-    'back quiet';
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.9rem 0.75rem;
@@ -479,17 +478,9 @@ select {
   border-top: 1px solid var(--linie);
 }
 
-.result-nav .back {
-  grid-area: back;
-}
-
 .result-nav .finale-link {
-  grid-area: finale;
-}
-
-.result-nav .next-quiet {
-  grid-area: quiet;
-  white-space: nowrap;
+  order: -1;
+  flex: 1 1 100%;
 }
 
 .finale-link {
@@ -548,9 +539,19 @@ select {
 
 @media (min-width: 48rem) {
   .result-nav {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'back finale quiet';
+    flex-wrap: nowrap;
     gap: 1rem;
+  }
+
+  .result-nav .finale-link {
+    order: 0;
+    flex: 1 1 auto;
+  }
+
+  .result-nav .back,
+  .result-nav .next-quiet {
+    flex: none;
+    white-space: nowrap;
   }
 
   .finale-link {
@@ -1014,6 +1015,10 @@ select {
   fill: var(--hitze);
   font-size: 15px;
   font-weight: 700;
+}
+
+.chart .label-narrow {
+  font-size: 13px;
 }
 
 .chart .label-chosen-dot {
@@ -1504,6 +1509,24 @@ select {
   border: 1px solid var(--linie);
   border-radius: 0.5rem;
   background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Auf dem hellen Blatt war der Rand von Zurück kaum zu sehen. */
+.sheet .back {
+  border-color: #b3bbb6;
+}
+
+/* Auf dem hellen Blatt war das weiße Feld kaum zu sehen. */
+.sheet .age input {
+  border: 1.5px solid #9aa39e;
+}
+
+.sheet .age input:focus-visible {
+  outline: 3px solid var(--motiv);
+  outline-offset: 1px;
+  border-color: var(--motiv);
 }
 
 .season h3 {
@@ -1575,12 +1598,6 @@ select {
   color: var(--text-leise);
 }
 
-.footer {
-  margin-top: 1rem;
-  font-size: 0.85rem;
-  color: var(--text-leise);
-}
-
 /* ---------- Breite Bildschirme ---------- */
 
 @media (min-width: 48rem) {
@@ -1645,8 +1662,12 @@ select {
     padding: 0.4rem 0.15rem;
   }
 
+  /* Zurück und Weiter passen nicht nebeneinander: Weiter über die ganze Breite oben, Zurück darunter. */
   .question-nav .next {
-    padding-left: 0.95rem;
+    order: -1;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    padding-left: 1.1rem;
   }
 
   .back,

@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CUSTOM, milestones, PATHS } from '../model/paths.ts'
 import { type Plan, REMOVAL_LEVELS, type RemovalLevel, SECTORS, type SectorId } from '../model/sectors.ts'
 import type { WorldResult } from '../model/scenario.ts'
 
 const TARGET_CHOICES = [2035, 2040, 2045, 2050, 2060, 2070, 2080, 2100] as const
 
-const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')} °C`
+const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
 
 interface Props {
   levelId: string | null
@@ -150,12 +150,24 @@ interface SwitchProps {
   onLevel: (id: string) => void
 }
 
-/** Kleiner Umschalter, um auf späteren Seiten einen anderen Weg auszuprobieren. */
+/**
+ * Kleiner Umschalter, um auf späteren Seiten einen anderen Weg auszuprobieren.
+ * Auf dem Handy ist die Reihe seitlich scrollbar; der gewählte Weg wird dann ins Bild geschoben.
+ */
 export function PathSwitch({ levelId, onLevel }: SwitchProps) {
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = row.current
+    const chip = el?.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!el || !chip || el.scrollWidth <= el.clientWidth) return
+    const offset = chip.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
+    el.scrollTo({ left: Math.max(0, offset - (el.clientWidth - chip.offsetWidth) / 2) })
+  }, [levelId])
+
   return (
     <div className="path-switch">
       <span className="path-switch-label">Anderen Weg ausprobieren:</span>
-      <div className="chips" role="radiogroup" aria-label="Weg der Welt">
+      <div ref={row} className="chips" role="radiogroup" aria-label="Weg der Welt">
         {PATHS.map((p) => (
           <button
             key={p.id}

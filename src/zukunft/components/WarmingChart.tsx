@@ -1,4 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { wrapWords } from './labels.ts'
 import { GLOBAL_LAST_YEAR, globalAnomaly, globalSmoothed } from '../model/cityClimate.ts'
 import type { WorldResult } from '../model/scenario.ts'
 import { WARMING_2024, type WarmingPoint } from '../model/warming.ts'
@@ -10,7 +11,7 @@ const FIRST = 1850
 const LAST = 2100
 const MIN_SPAN = 12
 
-const degrees = (v: number, digits = 1) => `${v.toFixed(digits).replace('.', ',')} °C`
+const degrees = (v: number, digits = 1) => `${v.toFixed(digits).replace('.', ',')}\u00a0°C`
 
 /** Feste Ausschnitte zum Antippen. */
 const PRESETS: { label: string; range: [number, number] }[] = [
@@ -271,7 +272,7 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
               <g key={v}>
                 <line x1={PAD.left} x2={PAD.left + plotW} y1={y(v)} y2={y(v)} className="goal" />
                 <text x={PAD.left + 6} y={y(v) - 5} className="goal-label">
-                  {narrow ? `Paris ${v.toString().replace('.', ',')} °C` : v === 1.5 ? 'Pariser Ziel: 1,5 °C' : 'Obergrenze laut Paris: 2 °C'}
+                  {narrow ? `Paris ${v.toString().replace('.', ',')}\u00a0°C` : v === 1.5 ? 'Pariser Ziel: 1,5 °C' : 'Obergrenze laut Paris: 2 °C'}
                 </text>
               </g>
             ) : null,
@@ -340,6 +341,8 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
 
 const EY1 = 60
 const EY0 = -10
+const LINE_HEIGHT = 15
+
 
 interface EmissionProps {
   chosen: WorldResult
@@ -354,7 +357,7 @@ export function EmissionChart({ chosen, chosenName, reference }: EmissionProps) 
   const narrow = EW < 520
   const EH = narrow ? 200 : 190
   const EPAD = { left: 42, right: narrow ? 92 : 128, top: 24, bottom: 36 }
-  const maxLabel = narrow ? 13 : 18
+  const chosenLines = wrapWords(chosenName, narrow ? 11 : 15)
   const ex = (year: number) => EPAD.left + ((year - 2025) / (2100 - 2025)) * (EW - EPAD.left - EPAD.right)
   const ey = (value: number) => EPAD.top + ((EY1 - value) / (EY1 - EY0)) * (EH - EPAD.top - EPAD.bottom)
   const path = (r: WorldResult) =>
@@ -381,8 +384,16 @@ export function EmissionChart({ chosen, chosenName, reference }: EmissionProps) 
         <path d={area} className="emission-area" />
         {showReference && <path d={path(reference)} className="reference" />}
         <path d={path(chosen)} className="emission-line" />
-        <text x={EW - EPAD.right + 8} y={ey(last(chosen)) + 4} className="label-chosen">
-          {chosenName.length > maxLabel ? `${chosenName.slice(0, maxLabel - 1)}…` : chosenName}
+        <text
+          x={EW - EPAD.right + 8}
+          y={ey(last(chosen)) + 4 - ((chosenLines.length - 1) * LINE_HEIGHT) / 2}
+          className={narrow ? 'label-chosen label-narrow' : 'label-chosen'}
+        >
+          {chosenLines.map((line, i) => (
+            <tspan key={`${i}-${line}`} x={EW - EPAD.right + 8} dy={i === 0 ? 0 : LINE_HEIGHT}>
+              {line}
+            </tspan>
+          ))}
         </text>
         {showReference && (
           <text x={EW - EPAD.right + 8} y={ey(last(reference)) + 4} className="label-reference">
