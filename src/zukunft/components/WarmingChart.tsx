@@ -10,6 +10,10 @@ import { useWidth } from './useWidth.ts'
 const FIRST = 1850
 const LAST = 2100
 const MIN_SPAN = 12
+/** Zeilenabstand der kleinen Namen rechts neben der Grafik. */
+const SMALL_LINE = 13
+/** Geschätzte Breite eines Zeichens im Werte-Kasten (12px-Schrift), eher großzügig. */
+const TIP_CHAR = 6.2
 
 const degrees = (v: number, digits = 1) => `${v.toFixed(digits).replace('.', ',')}\u00a0°C`
 
@@ -75,7 +79,7 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
   const narrow = W < 520
   const H = narrow ? Math.round(W * 0.9) : 340
   const PAD = { left: narrow ? 42 : 52, right: narrow ? 82 : 128, top: 34, bottom: 40 }
-  const maxLabel = narrow ? 12 : 18
+  const labelChars = narrow ? 12 : 19
   const drag = useRef<{ x: number; range: [number, number]; moved: boolean } | null>(null)
   const [from, to] = range
   const { measured, smooth } = measuredSeries()
@@ -118,17 +122,22 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
   /* ---------- Beschriftung am Ende der Linien ---------- */
   const endYear = Math.min(to, 2100)
   const pointAt = (pts: WarmingPoint[], year: number) => pts.find((p) => p.year === Math.round(year)) ?? pts[pts.length - 1]
-  const labels: { text: string; value: number; className: string }[] = []
+  const labels: { lines: string[]; value: number; className: string }[] = []
   if (endYear > 2024) {
-    labels.push({ text: chosenName, value: pointAt(chosen.warming, endYear).best, className: 'label-chosen' })
-    if (showReference) labels.push({ text: 'Weiter wie bisher', value: pointAt(reference.warming, endYear).best, className: 'label-reference' })
+    labels.push({ lines: wrapWords(chosenName, labelChars), value: pointAt(chosen.warming, endYear).best, className: 'label-chosen' })
+    if (showReference)
+      labels.push({ lines: wrapWords('Weiter wie bisher', labelChars), value: pointAt(reference.warming, endYear).best, className: 'label-reference' })
   }
   const labelY = labels.map((l) => y(l.value))
-  if (labelY.length === 2 && Math.abs(labelY[0] - labelY[1]) < 30) {
-    const mid = (labelY[0] + labelY[1]) / 2
+  if (labelY.length === 2) {
+    // Die obere Beschriftung braucht Platz für Zahl und alle Namenszeilen, bevor die untere beginnt.
     const up = labelY[0] < labelY[1] ? 0 : 1
-    labelY[up] = mid - 15
-    labelY[1 - up] = mid + 15
+    const needed = 30 + (labels[up].lines.length - 1) * SMALL_LINE
+    const gap = labelY[1 - up] - labelY[up]
+    if (gap < needed) {
+      labelY[up] -= (needed - gap) / 2
+      labelY[1 - up] += (needed - gap) / 2
+    }
   }
 
   /* ---------- Bedienung ---------- */
@@ -205,6 +214,11 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
   const todayVisible = 2024 >= from && 2024 <= to
   const tipX = tooltip ? x(tooltip.year) : 0
   const tipLeft = tipX > PAD.left + plotW * 0.6
+  // Der Kasten bleibt immer ganz in der Grafik: lange Zeilen werden umbrochen, der Kasten an den Rand geschoben.
+  const tipMaxW = Math.min(240, W - 8)
+  const tipLines = tooltip ? tooltip.lines.flatMap((line) => wrapWords(line, Math.floor((tipMaxW - 24) / TIP_CHAR))) : []
+  const tipW = Math.min(tipMaxW, Math.max(...tipLines.map((l) => l.length), 4) * TIP_CHAR + 24)
+  const tipBoxX = Math.min(Math.max(tipLeft ? tipX - 12 - tipW : tipX + 12, 4), W - 4 - tipW)
 
   return (
     <figure className="chart warming-chart" ref={boxRef}>
@@ -294,13 +308,17 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
         </g>
 
         {labels.map((l, i) => (
-          <g key={l.text}>
+          <g key={l.className}>
             <circle cx={x(endYear)} cy={y(l.value)} r={4} className={`${l.className}-dot`} />
             <text x={PAD.left + plotW + 8} y={labelY[i] + 4} className={l.className}>
               {degrees(l.value)}
             </text>
-            <text x={PAD.left + plotW + 8} y={labelY[i] + 17} className="label-small">
-              {l.text.length > maxLabel ? `${l.text.slice(0, maxLabel - 1)}…` : l.text}
+            <text y={labelY[i] + 17} className="label-small">
+              {l.lines.map((line, j) => (
+                <tspan key={`${j}-${line}`} x={PAD.left + plotW + 8} dy={j === 0 ? 0 : SMALL_LINE}>
+                  {line}
+                </tspan>
+              ))}
             </text>
           </g>
         ))}
@@ -309,19 +327,13 @@ export function WarmingChart({ chosen, chosenName, reference }: Props) {
           <g className="tooltip" pointerEvents="none">
             <line x1={tipX} x2={tipX} y1={PAD.top} y2={PAD.top + plotH} className="tooltip-line" />
             <circle cx={tipX} cy={y(tooltip.value)} r={4} className="tooltip-dot" />
-            <g transform={`translate(${tipLeft ? tipX - 12 : tipX + 12} ${PAD.top + 6})`}>
-              <rect
-                x={tipLeft ? -214 : 0}
-                width={214}
-                height={22 + tooltip.lines.length * 17}
-                rx={8}
-                className="tooltip-box"
-              />
-              <text x={tipLeft ? -202 : 12} y={18} className="tooltip-year">
+            <g transform={`translate(${tipBoxX} ${PAD.top + 6})`}>
+              <rect width={tipW} height={22 + tipLines.length * 17} rx={8} className="tooltip-box" />
+              <text x={12} y={18} className="tooltip-year">
                 {tooltip.year}
               </text>
-              {tooltip.lines.map((line, i) => (
-                <text key={line} x={tipLeft ? -202 : 12} y={36 + i * 17} className="tooltip-text">
+              {tipLines.map((line, i) => (
+                <text key={`${i}-${line}`} x={12} y={36 + i * 17} className="tooltip-text">
                   {line}
                 </text>
               ))}
