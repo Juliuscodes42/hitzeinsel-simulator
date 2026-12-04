@@ -114,14 +114,15 @@ select {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.9s ease;
+  transition: opacity 1.2s ease;
 }
 
-.backdrop-damaged {
+/* Gegenbild und Geld-Fotos liegen über dem Motiv und werden weich eingeblendet. */
+.backdrop-extra {
   opacity: 0;
 }
 
-.backdrop-damaged.is-on {
+.backdrop-extra.is-on {
   opacity: 1;
 }
 
@@ -1092,143 +1093,793 @@ select {
 
 /* ---------- Kann sich die Welt das leisten? ---------- */
 
-.money {
-  --sauber: #7cc98a;
-  --fossil: var(--hitze);
-
-  display: grid;
-  gap: 0.75rem;
-  padding: 1.1rem 1.1rem 1rem;
-  border-radius: var(--radius);
-  background: var(--flaeche-leise);
+/* Eine feste Bildschirmseite: Gescrollt wird nicht die Seite, sondern von Satz zu Satz. */
+.app[data-screen='money'] {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.money h2 {
+.ms {
+  --ms-fossil: #ff9166;
+  --ms-clean: #7cc98a;
+  --ms-moved: #b5e8c0;
+  --ms-damage: #ff6b4a;
+  --ms-soft: rgb(255 255 255 / 0.82);
+  --text: #fff;
+  --linie: rgb(255 255 255 / 0.35);
+  --flaeche-leise: rgb(255 255 255 / 0.16);
+
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 0.7rem;
+  padding: 0 max(1.25rem, env(safe-area-inset-right, 0px)) calc(0.35rem + env(safe-area-inset-bottom, 0px))
+    max(1.25rem, env(safe-area-inset-left, 0px));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ms-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 2.2rem;
+}
+
+.ms-kicker {
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
+}
+
+/* Kleiner Zähler oben rechts, sobald der große Zähler weg ist */
+.ms-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: auto;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 145 102 / 0.5);
+  background: rgb(14 18 16 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+
+.ms-mini.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.ms-mini b {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ms-fossil);
+}
+
+.ms-live {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ms-fossil);
+  animation: ms-live 2s infinite;
+}
+
+@keyframes ms-live {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 145 102 / 0.7);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.5rem rgb(255 145 102 / 0);
+  }
+}
+
+/* Die Milchglas-Bühne: links der Satz, rechts das Ringdiagramm */
+.ms-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: 1.6rem;
+  outline: none;
+}
+
+.ms-stage:focus-visible {
+  border-color: rgb(255 255 255 / 0.7);
+}
+
+.ms-copy {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.ms-card {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 0.85rem;
+  align-content: center;
+  will-change: transform, opacity;
+}
+
+.ms-kick {
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  color: var(--ms-soft);
+}
+
+.ms-num {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 6vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ms-num small {
+  font-size: 0.5em;
+  letter-spacing: 0;
+}
+
+.ms-fossil {
+  color: var(--ms-fossil);
+  fill: var(--ms-fossil);
+}
+
+.ms-clean {
+  color: var(--ms-clean);
+  fill: var(--ms-clean);
+}
+
+.ms-damage {
+  color: var(--ms-damage);
+  fill: var(--ms-damage);
+}
+
+.ms-card h2 {
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 1.35rem;
-  line-height: 1.2;
+  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
-.money h3 {
-  margin-top: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-leise);
+.ms-text {
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  color: var(--ms-soft);
 }
 
-.money-unit,
-.money-sources {
-  font-size: 0.85rem;
-  color: var(--text-leise);
+.ms-text b,
+.ms-meta b,
+.ms-lost b {
+  color: #fff;
 }
 
-.money-bars {
+.ms-meta {
+  font-size: 0.95rem;
+  color: var(--ms-soft);
+}
+
+.ms-meta b {
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-src {
+  font-size: 0.78rem;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.ms-lost {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.85rem;
+  gap: 0.7rem;
 }
 
-.money-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.6rem;
-  grid-template-areas:
-    'label label'
-    'track value';
-  align-items: center;
-  gap: 0.3rem 0.6rem;
+.ms-lost li {
+  padding-left: 1rem;
+  border-left: 3px solid var(--ms-damage);
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  color: var(--ms-soft);
 }
 
-.money-label {
-  grid-area: label;
-  display: grid;
-  line-height: 1.3;
+.ms-lost span {
+  display: block;
+  font-size: 0.76rem;
+  color: rgb(255 255 255 / 0.6);
 }
 
-.money-detail {
-  font-size: 0.82rem;
-  color: var(--text-leise);
+.ms-say1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 7.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
-.money-track {
-  grid-area: track;
-  display: flex;
-  height: 0.9rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
-}
-
-.money-fill,
-.money-gap {
-  width: var(--w);
-  height: 100%;
-  border-radius: 999px;
-}
-
-.money-clean .money-fill {
-  background: var(--sauber);
-}
-
-.money-fossil .money-fill {
-  background: var(--fossil);
-}
-
-/* Schäden, die niemand bezahlt: gestreift, weil es kein ausgezahltes Geld ist. */
-.money-damage .money-fill {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--fossil) 0 6px,
-    rgb(255 145 102 / 0.35) 6px 12px
-  );
-}
-
-.money-gap {
-  margin-left: 3px;
-  border: 2px dashed var(--sauber);
-}
-
-.money-value {
-  grid-area: value;
-  text-align: right;
+.ms-say2 {
+  max-width: 17ch;
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 1.15rem;
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.45rem, 3.1vw, 2.6rem);
+  line-height: 1.08;
+  color: #ffd3c2;
+  text-wrap: balance;
 }
 
-.money-note {
-  color: var(--text-leise);
-  line-height: 1.45;
+/* Sätze kommen federnd herein, Zeile für Zeile, und fliegen in Scrollrichtung hinaus. */
+.ms-card.is-entering > * {
+  animation: ms-rise 0.8s cubic-bezier(0.3, 1.55, 0.55, 1) both;
 }
 
-.money-note strong {
-  color: var(--text);
+.ms-card.is-entering > :nth-child(2) {
+  animation-delay: 0.06s;
 }
 
-.money-takeaway {
+.ms-card.is-entering > :nth-child(3) {
+  animation-delay: 0.13s;
+}
+
+.ms-card.is-entering > :nth-child(4) {
+  animation-delay: 0.2s;
+}
+
+.ms-card.is-entering > :nth-child(5) {
+  animation-delay: 0.27s;
+}
+
+.ms-card.is-entering > .ms-num,
+.ms-card.is-entering > .ms-say1 {
+  animation-name: ms-pop;
+  animation-duration: 0.9s;
+}
+
+@keyframes ms-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dir, 1) * 36px));
+  }
+}
+
+@keyframes ms-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--dir, 1) * 24px)) scale(0.6);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.ms-card.is-leaving {
+  animation: ms-leave 0.36s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes ms-leave {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--dir, 1) * -52px)) scale(0.97);
+  }
+}
+
+/* Ringdiagramm */
+.ms-viz {
+  position: relative;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 0.6rem;
-  margin-top: 0.3rem;
-  padding: 0.9rem 1rem;
-  border-left: 3px solid var(--sauber);
-  border-radius: 0 12px 12px 0;
-  background: rgb(124 201 138 / 0.1);
-  line-height: 1.45;
+  height: 100%;
+  min-height: 0;
 }
 
-@media (min-width: 48rem) {
-  .money {
-    padding: 1.4rem 1.5rem 1.2rem;
+.ms-viz svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.ms-label {
+  font: 800 26px var(--sans);
+  fill: #10231a;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.ms-label-light {
+  fill: #fff;
+}
+
+.ms-label-damage {
+  font-size: 22px;
+  fill: #ffb59f;
+}
+
+.ms-big {
+  font-family: var(--serif);
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #fff;
+}
+
+.ms-small {
+  font: 700 17px var(--sans);
+  text-anchor: middle;
+  fill: rgb(255 255 255 / 0.82);
+}
+
+.ms-center {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ms-center 0.7s cubic-bezier(0.3, 1.6, 0.55, 1) both;
+}
+
+@keyframes ms-center {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.ms-ring-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 52;
+}
+
+.ms-green {
+  fill: var(--ms-clean);
+}
+
+.ms-slot {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: rgb(255 255 255 / 0.75);
+  stroke-width: 2.5;
+  stroke-dasharray: 9 7;
+}
+
+.ms-damage-disc {
+  fill: rgb(255 107 74 / 0.2);
+  stroke: var(--ms-damage);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 8;
+}
+
+.ms-clock-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.14);
+  stroke-width: 10;
+}
+
+.ms-clock-arc {
+  fill: none;
+  stroke: var(--ms-fossil);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+@keyframes ms-clockfill {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ms-ripple {
+  fill: none;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ms-ripple 1s ease-out forwards;
+}
+
+@keyframes ms-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.ms-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: var(--ms-soft);
+}
+
+.ms-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ms-unit {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.ms-swatch {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+}
+
+.ms-swatch-clean {
+  background: var(--ms-clean);
+}
+
+.ms-swatch-slot {
+  border: 2px dashed rgb(255 255 255 / 0.8);
+}
+
+.ms-swatch-fossil {
+  background: var(--ms-fossil);
+}
+
+.ms-swatch-moved {
+  background: var(--ms-moved);
+}
+
+.ms-swatch-damage {
+  background: rgb(255 107 74 / 0.35);
+  border: 2px dashed var(--ms-damage);
+}
+
+/* Fuß: zurück, Fortschritt, Zieh-Anzeige, überspringen */
+.ms-foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ms-foot-start {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ms-foot .back {
+  background: rgb(14 18 16 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.ms-dots {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-dots li {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.35);
+  transition:
+    width 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background 0.3s;
+}
+
+.ms-dots li.is-done {
+  background: rgb(255 255 255 / 0.7);
+}
+
+.ms-dots li.is-on {
+  width: 1.8rem;
+  background: #fff;
+}
+
+.ms-pull {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+}
+
+.ms-pull:disabled {
+  cursor: default;
+}
+
+.ms-pull:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.ms-pull svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.ms-pull-bg {
+  fill: rgb(14 18 16 / 0.5);
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 2.5;
+}
+
+.ms-pull-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 20px 20px;
+}
+
+.ms-pull-arrow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: ms-nudge 1.8s ease-in-out infinite;
+}
+
+.ms-pull:disabled .ms-pull-arrow {
+  animation: none;
+  opacity: 0.4;
+}
+
+@keyframes ms-nudge {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.ms-skip {
+  justify-self: end;
+  display: inline-flex;
+}
+
+/* Überspringen geht, ist aber leise, bis man am Ende ist. */
+.ms-skip .next:not(.is-ready) {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(14 18 16 / 0.55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.ms-skip.is-shaking {
+  animation: ms-shake 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes ms-shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.ms-credit {
+  justify-self: end;
+  font-size: 0.72rem;
+  text-align: right;
+  color: rgb(255 255 255 / 0.75);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+/* Handy und hohe Fenster: Diagramm oben, Satz darunter */
+@media (max-width: 47.5rem), (max-aspect-ratio: 4/5) {
+  .ms {
+    gap: 0.5rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px));
   }
 
-  .money-row {
-    grid-template-columns: 16rem minmax(0, 1fr) 2.8rem;
-    grid-template-areas: 'label track value';
-    gap: 1rem;
+  .ms-top {
+    min-height: 0;
+  }
+
+  .ms-kicker {
+    font-size: 0.85rem;
+  }
+
+  .ms-mini {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  .ms-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem 1.1rem;
+    border-radius: 1.3rem;
+  }
+
+  .ms[data-step='5'] .ms-stage {
+    grid-template-rows: minmax(0, 14%) minmax(0, 1fr);
+  }
+
+  .ms[data-step='6'] .ms-stage {
+    grid-template-rows: minmax(0, 30%) minmax(0, 1fr);
+  }
+
+  .ms-viz {
+    order: -1;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .ms-legend {
+    display: none;
+  }
+
+  .ms-card {
+    gap: 0.55rem;
+    align-content: start;
+  }
+
+  .ms-num {
+    font-size: clamp(2.2rem, 11.5vw, 3.4rem);
+  }
+
+  .ms-card h2 {
+    font-size: clamp(1.2rem, 5.6vw, 1.55rem);
+  }
+
+  .ms-text {
+    font-size: 0.95rem;
+  }
+
+  .ms-lost {
+    gap: 0.45rem;
+  }
+
+  .ms-lost li {
+    font-size: 0.88rem;
+  }
+
+  .ms-say1 {
+    font-size: clamp(2.6rem, 14vw, 4rem);
+  }
+
+  .ms-say2 {
+    font-size: clamp(1.25rem, 6vw, 1.7rem);
+  }
+
+  .ms-foot {
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .ms-foot-start {
+    gap: 0.75rem;
+  }
+
+  /* Zurück nur als runder Pfeil, damit Fortschritt und Zieh-Anzeige in eine Zeile passen */
+  .ms-back {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  .ms-back-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ms-dots {
+    gap: 0.3rem;
+  }
+
+  .ms-pull {
+    justify-self: end;
+  }
+
+  .ms-skip {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .ms-skip .next {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .ms-credit {
+    font-size: 0.66rem;
+    line-height: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-card.is-entering > *,
+  .ms-card.is-entering > .ms-num,
+  .ms-card.is-entering > .ms-say1 {
+    animation: ms-fade 0.3s both;
+  }
+
+  .ms-card.is-leaving {
+    animation: ms-fadeout 0.2s forwards;
+  }
+
+  .ms-center,
+  .ms-ripple,
+  .ms-pull-arrow,
+  .ms-live,
+  .ms-skip.is-shaking {
+    animation: none;
+  }
+
+  @keyframes ms-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ms-fadeout {
+    to {
+      opacity: 0;
+    }
   }
 }
 

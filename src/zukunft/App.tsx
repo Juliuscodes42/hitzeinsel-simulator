@@ -1,18 +1,20 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { Finale } from './components/Finale.tsx'
 import { CitySeasons, SeasonCards } from './components/CitySeasons.tsx'
 import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
-import { MoneyBlock } from './components/MoneyBlock.tsx'
+import { MoneyStory } from './components/MoneyStory.tsx'
 import { PressButton } from './components/PressButton.tsx'
 import { EmissionChart, WarmingChart } from './components/WarmingChart.tsx'
 import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
 import { loadExampleCity, loadLiveCity } from './data/cities.ts'
-import { DAMAGED_ABOVE, pickTheme } from './data/themes.ts'
+import { DAMAGED_ABOVE, MONEY_PHOTOS, type Photo, pickTheme } from './data/themes.ts'
 import type { CityRecord } from './model/cityClimate.ts'
 import { ageMessage, CLAIM, finaleSlides } from './model/messages.ts'
+import { moneyBackdrop } from './model/moneyStory.ts'
 import { CUSTOM, PATHS, pathName } from './model/paths.ts'
 import { cityFuture, cityToday, HORIZONS, horizonAround, worldResult, type WorldResult } from './model/scenario.ts'
 import { LEVELS, type Plan } from './model/sectors.ts'
@@ -75,15 +77,34 @@ export default function App() {
   const [horizon, setHorizon] = useState<HorizonChoice>('2100')
   const [age, setAge] = useState('')
   const [ended, setEnded] = useState(false)
+  /** „Kann sich die Welt das leisten?“ ist geöffnet (gehört zu Frage 3), und welcher Schritt davon. */
+  const [moneyOpen, setMoneyOpen] = useState(false)
+  const [moneyStep, setMoneyStep] = useState(0)
+  /** Welcher Satz im Schluss gerade zu sehen ist. */
+  const [finaleSlide, setFinaleSlide] = useState(0)
 
   function goTo(next: number) {
     setEnded(false)
+    setMoneyOpen(false)
     setStep(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  function openMoney() {
+    setMoneyStep(0)
+    setMoneyOpen(true)
+    window.scrollTo({ top: 0 })
+  }
+
+  /** Zurück zur Erde-Seite, unten beim Knopf, von dem man gekommen ist. */
+  function closeMoney() {
+    flushSync(() => setMoneyOpen(false))
+    window.scrollTo({ top: document.documentElement.scrollHeight })
+  }
+
   function finish() {
     setEnded(true)
+    setFinaleSlide(0)
     window.scrollTo({ top: 0 })
   }
 
@@ -91,6 +112,7 @@ export default function App() {
   function restart() {
     setEnded(false)
     setStarted(false)
+    setMoneyOpen(false)
     setStep(0)
     setSelection(null)
     setCity(null)
@@ -168,7 +190,29 @@ export default function App() {
   const cityName = city?.name ?? 'deinem Ort'
   const showResult = started && !ended && step === 3 && chosen && levelId
   const showEnd = started && ended && cityView !== null
-  const screen = !started ? 'start' : showEnd ? 'end' : showResult ? 'result' : 'question'
+  const showMoney = started && !ended && step === 2 && moneyOpen && chosen !== null
+  const screen = !started ? 'start' : showEnd ? 'end' : showResult ? 'result' : showMoney ? 'money' : 'question'
+
+  const slides = cityView
+    ? finaleSlides({
+        city: cityName,
+        when: period.label,
+        past: cityView.today.past.hotDays,
+        present: cityView.today.present.hotDays,
+        best: cityView.fastest.best.hotDays,
+        current: cityView.current.best.hotDays,
+      })
+    : []
+  /** Der letzte Satz vor dem Schlusswort („Danach.“) zeigt, was nach uns kommt: je nach Weg das Gegenbild. */
+  const afterSlide = slides.length - 1
+
+  /** Welches Foto hinter der App steht. Wechsel blenden weich über. */
+  let shownPhoto: Photo = theme.photo
+  if (showMoney) shownPhoto = moneyBackdrop(moneyStep, theme)
+  else if (showEnd) shownPhoto = damaged && finaleSlide === afterSlide ? theme.damaged : theme.photo
+  else if (damaged) shownPhoto = theme.damaged
+  /** Gegenbild schon beim Start laden, die Geld-Fotos ab Frage 3, damit sie beim Umschalten sofort da sind. */
+  const preloadPhotos: Photo[] = !started ? [] : [theme.damaged, ...(step >= 2 ? Object.values(MONEY_PHOTOS) : [])]
 
   const next = (label: string, disabled = false) => (
     <PressButton className="next" disabled={disabled} onPress={() => goTo(step + 1)}>
@@ -187,11 +231,7 @@ export default function App() {
       data-screen={screen}
       style={{ '--motiv': theme.accent } as CSSProperties}
     >
-      <Backdrop
-        theme={theme}
-        damaged={damaged && !showEnd}
-        loadDamaged={started}
-      />
+      <Backdrop theme={theme} shown={shownPhoto} preload={preloadPhotos} />
 
       <header className="topbar">
         <button
@@ -274,7 +314,11 @@ export default function App() {
         </main>
       )}
 
-      {started && step === 2 && chosen && levelId && endWarming && (
+      {showMoney && (
+        <MoneyStory theme={theme} cityName={cityName} onStep={setMoneyStep} onBack={closeMoney} onDone={() => goTo(3)} />
+      )}
+
+      {started && step === 2 && !moneyOpen && chosen && levelId && endWarming && (
         <main className="stage">
           <Question
             index={2}
@@ -289,7 +333,9 @@ export default function App() {
             footer={
               <>
                 {back}
-                {next(`Was passiert in ${cityName}?`)}
+                <PressButton className="next" onPress={openMoney}>
+                  Kann sich die Welt das leisten? <span className="next-arrow" aria-hidden="true">→</span>
+                </PressButton>
               </>
             }
           >
@@ -342,7 +388,6 @@ export default function App() {
             </div>
 
             <EmissionChart chosen={chosen} chosenName={chosenName} reference={LEVEL_RESULTS.weiter} />
-            <MoneyBlock />
             <PathSwitch levelId={levelId} onLevel={setLevelId} />
           </Question>
         </main>
@@ -487,14 +532,15 @@ export default function App() {
           claim={CLAIM}
           photoPlace={theme.photo.place}
           onRestart={restart}
-          slides={finaleSlides({
-            city: cityName,
-            when: period.label,
-            past: cityView.today.past.hotDays,
-            present: cityView.today.present.hotDays,
-            best: cityView.fastest.best.hotDays,
-            current: cityView.current.best.hotDays,
-          })}
+          slides={slides}
+          onSlide={setFinaleSlide}
+          captions={
+            damaged
+              ? {
+                  [afterSlide]: `Bild: ${theme.damaged.place}. Solche Bilder werden häufiger, wenn die Erde mehr als 2 °C wärmer wird.`,
+                }
+              : {}
+          }
         />
       )}
     </div>

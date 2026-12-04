@@ -7,6 +7,10 @@ interface Props {
   claim: string
   photoPlace: string
   onRestart: () => void
+  /** Meldet, welcher Satz gerade zu sehen ist (der hinterste, falls zwei halb zu sehen sind). */
+  onSlide?: (index: number) => void
+  /** Bildunterschrift für einzelne Sätze, z. B. wenn dahinter das Gegenbild steht. */
+  captions?: Readonly<Record<number, string>>
 }
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -15,7 +19,7 @@ const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').match
  * Der Schluss: ein Satz pro Bildschirm. Beim Wischen rastet jeder Satz ein und wird
  * eingeblendet, sobald er zur Hälfte zu sehen ist. Am Ende steht das Schlusswort.
  */
-export function Finale({ slides, claim, photoPlace, onRestart }: Props) {
+export function Finale({ slides, claim, photoPlace, onRestart, onSlide, captions = {} }: Props) {
   const root = useRef<HTMLElement>(null)
   const [shown, setShown] = useState<ReadonlySet<number>>(() => new Set([0]))
 
@@ -41,6 +45,10 @@ export function Finale({ slides, claim, photoPlace, onRestart }: Props) {
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (shown.size) onSlide?.(Math.max(...shown))
+  }, [shown, onSlide])
 
   const goOn = (index: number) => {
     const target = root.current?.querySelectorAll<HTMLElement>('.fn-slide')[index + 1]
@@ -68,6 +76,7 @@ export function Finale({ slides, claim, photoPlace, onRestart }: Props) {
           <button type="button" className="fn-next" onClick={() => goOn(i)}>
             weiter <span aria-hidden="true">↓</span>
           </button>
+          {captions[i] && <p className="fn-place">{captions[i]}</p>}
         </section>
       ))}
       <section className={`fn-slide fn-last${shown.has(total) ? ' is-in' : ''}`}>

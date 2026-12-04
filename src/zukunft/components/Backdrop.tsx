@@ -2,10 +2,10 @@ import { photoSources, type Photo, type Theme } from '../data/themes.ts'
 
 interface Props {
   theme: Theme
-  /** Gegenbild zeigen (der gewählte Weg erwärmt die Erde über 2 °C). */
-  damaged: boolean
-  /** Gegenbild schon laden, damit es beim Umschalten sofort da ist. */
-  loadDamaged: boolean
+  /** Das Foto, das gerade zu sehen sein soll: das Motiv, sein Gegenbild oder ein Foto aus dem Geld-Teil. */
+  shown: Photo
+  /** Diese Fotos schon laden, damit sie beim Umschalten sofort da sind. */
+  preload: readonly Photo[]
 }
 
 function Layer({ photo, className }: { photo: Photo; className: string }) {
@@ -27,14 +27,22 @@ function Layer({ photo, className }: { photo: Photo; className: string }) {
 /**
  * Das Foto hinter der ganzen App, auf jeder Seite scharf. Es bleibt stehen, der Inhalt
  * scrollt darüber; nur hinter den Milchglas-Karten wird es weichgezeichnet.
+ * Unten liegt immer das Motiv. Andere Fotos liegen darüber und werden weich ein- und
+ * ausgeblendet. Ihre Reihenfolge bleibt fest, damit beim Wechsel nichts springt.
  */
-export function Backdrop({ theme, damaged, loadDamaged }: Props) {
+export function Backdrop({ theme, shown, preload }: Props) {
+  const layers = new Map<string, Photo>()
+  for (const p of [...preload, shown]) if (p.file !== theme.photo.file && !layers.has(p.file)) layers.set(p.file, p)
   return (
     <div className="backdrop" aria-hidden="true">
       <Layer photo={theme.photo} className="backdrop-photo" />
-      {loadDamaged && (
-        <Layer photo={theme.damaged} className={`backdrop-photo backdrop-damaged${damaged ? ' is-on' : ''}`} />
-      )}
+      {[...layers.values()].map((p) => (
+        <Layer
+          key={p.file}
+          photo={p}
+          className={`backdrop-photo backdrop-extra${p.file === shown.file ? ' is-on' : ''}`}
+        />
+      ))}
       <div className="backdrop-shade" />
     </div>
   )
