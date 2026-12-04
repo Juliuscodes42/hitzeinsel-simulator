@@ -1,7 +1,9 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
-import { CitySeasons } from './components/CitySeasons.tsx'
+import { Finale } from './components/Finale.tsx'
+import { CitySeasons, SeasonCards } from './components/CitySeasons.tsx'
+import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
 import { MoneyBlock } from './components/MoneyBlock.tsx'
 import { PressButton } from './components/PressButton.tsx'
@@ -10,8 +12,8 @@ import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
 import { loadExampleCity, loadLiveCity } from './data/cities.ts'
 import { DAMAGED_ABOVE, pickTheme } from './data/themes.ts'
 import type { CityRecord } from './model/cityClimate.ts'
-import { ageMessage, CLAIM, cityMessages } from './model/messages.ts'
-import { CUSTOM, pathName } from './model/paths.ts'
+import { ageMessage, CLAIM, finaleSlides } from './model/messages.ts'
+import { CUSTOM, PATHS, pathName } from './model/paths.ts'
 import { cityFuture, cityToday, HORIZONS, horizonAround, worldResult, type WorldResult } from './model/scenario.ts'
 import { LEVELS, type Plan } from './model/sectors.ts'
 
@@ -25,6 +27,12 @@ const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
 
 const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
 const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
+
+/** „10 bis 20 Hitzetage im Jahr.“ – vom schnellsten Klimaschutz bis „weiter wie bisher“. */
+function heatRange(low: number, high: number) {
+  const [a, b] = [count(Math.min(low, high)), count(Math.max(low, high))]
+  return a === b ? `${a} Hitzetage im Jahr.` : `${a} bis ${b} Hitzetage im Jahr.`
+}
 
 interface QuestionProps {
   index: number
@@ -146,19 +154,14 @@ export default function App() {
     const future = cityFuture(city, chosen, period.from, period.to)
     const current = cityFuture(city, LEVEL_RESULTS.weiter, period.from, period.to)
     const fastest = cityFuture(city, LEVEL_RESULTS.sofort, period.from, period.to)
-    const messages = cityMessages({
-      city: city.name,
-      past: today.past,
-      present: today.present,
-      chosen: future.best,
-      current: current.best,
-      best: fastest.best,
-      when: period.label,
-      chosenName,
-      neutralYear: chosen.neutralYear,
-    })
-    return { today, future, current, fastest, messages }
-  }, [city, chosen, period.from, period.to, period.label, chosenName])
+    /** Hitzetage je Weg für die Skala; den eigenen Weg nur, wenn er gewählt ist. */
+    const paths = PATHS.filter((p) => p.id !== CUSTOM || p.id === levelId).map((p) => ({
+      id: p.id,
+      name: p.name,
+      value: p.id === levelId ? future.best.hotDays : cityFuture(city, results[p.id], period.from, period.to).best.hotDays,
+    }))
+    return { today, future, current, fastest, paths }
+  }, [city, chosen, levelId, results, period.from, period.to])
 
   /** Bis zu welcher Frage man schon springen darf. */
   const reachable = !city ? 0 : !chosen ? 1 : 3
@@ -188,7 +191,6 @@ export default function App() {
         theme={theme}
         damaged={damaged && !showEnd}
         loadDamaged={started}
-        mode={screen === 'question' ? 'blur' : 'sharp'}
       />
 
       <header className="topbar">
@@ -346,37 +348,56 @@ export default function App() {
         </main>
       )}
 
-      {showResult && (
+      {showResult && cityView && (
         <main className="result">
-          <div className="result-hero">
-            {/* Dunkle Karte, damit die Zahl auch über Schnee und hellem Himmel lesbar bleibt. */}
-            <div className="result-badge glass">
-              <span className="result-place">
-                {cityName}, {period.label}
-              </span>
-              {cityView && (
-                <>
-                  <span className="result-number">{count(cityView.future.best.hotDays)}</span>
-                  <span className="result-unit">Hitzetage im Jahr</span>
-                </>
-              )}
-            </div>
-          </div>
-
-          <section className="sheet" aria-labelledby="question-3">
-            <p className="photo-caption">
-              Bild: {damaged ? theme.damaged.place : theme.photo.place}.
-              {damaged && ' Solche Bilder werden häufiger, wenn die Erde mehr als 2 °C wärmer wird.'}
+          <section className="rc-hero" aria-labelledby="question-3">
+            <p className="rc-kicker">
+              Frage 4 von 4 · Was passiert in {cityName}?
             </p>
-            <PathSwitch levelId={levelId} onLevel={setLevelId} />
-
-            <p className="question-kicker">Frage 4 von 4</p>
-            <h1 id="question-3" className="question-title">
-              Was passiert in {cityName}?
+            <h1 id="question-3" className="rc-title">
+              {heatRange(cityView.fastest.best.hotDays, cityView.current.best.hotDays)}
             </h1>
-            <p className="question-lead">Das ist kein Wetterbericht für morgen. Es ist der Wetterbericht für dein Leben.</p>
+            <p className="rc-sub">
+              So viele werden es in {cityName}
+              {period.label.startsWith('wenn') ? ` sein, ${period.label}` : ` ${period.label} sein`}. Welche Zahl es
+              wird, entscheidet sich jetzt.
+            </p>
+            <p className={`rc-mine path-${levelId}`}>
+              Mit deinem Weg „{chosenName}“: <strong>{count(cityView.future.best.hotDays)}</strong>
+            </p>
+          </section>
 
-            <div className="horizon">
+          <section className="glass rc-panel" aria-labelledby="rc-scale-title">
+            <div className="rc-panel-head">
+              <h2 id="rc-scale-title">Hitzetage im Jahr in {cityName}</h2>
+              <p>Tage mit 30 °C und mehr, {period.label}. Tipp einen anderen Weg an.</p>
+            </div>
+            <HeatScale
+              past={cityView.today.past.hotDays}
+              present={cityView.today.present.hotDays}
+              paths={cityView.paths}
+              chosenId={levelId}
+              open={[cityView.fastest.best.hotDays, cityView.current.best.hotDays]}
+            />
+            <div className="chips rc-paths" role="radiogroup" aria-label="Weg der Welt">
+              {PATHS.map((p) => {
+                const value = cityView.paths.find((v) => v.id === p.id)?.value
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={levelId === p.id}
+                    className={`chip chip-small path-chip path-${p.id}`}
+                    onClick={() => setLevelId(p.id)}
+                  >
+                    <span className="rc-path-name">{p.name}</span>
+                    {value !== undefined && <span className="rc-path-value">{count(value)}</span>}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="rc-when">
               <div className="chips" role="radiogroup" aria-label="Zeitraum">
                 {HORIZONS.map((h) => (
                   <button
@@ -384,7 +405,7 @@ export default function App() {
                     type="button"
                     role="radio"
                     aria-checked={horizon === h.id}
-                    className="chip"
+                    className="chip chip-small"
                     onClick={() => setHorizon(h.id)}
                   >
                     {h.label}
@@ -394,7 +415,7 @@ export default function App() {
                   type="button"
                   role="radio"
                   aria-checked={horizon === 'alter'}
-                  className="chip"
+                  className="chip chip-small"
                   disabled={!ageInfo}
                   onClick={() => setHorizon('alter')}
                 >
@@ -402,7 +423,7 @@ export default function App() {
                 </button>
               </div>
               <label className="age">
-                Wie alt bist du? <span className="hint">(freiwillig, wird nicht gespeichert)</span>
+                Wie alt bist du?
                 <input
                   type="number"
                   min={1}
@@ -414,88 +435,69 @@ export default function App() {
                     if (ageMessage(Number(e.target.value), CURRENT_YEAR)) setHorizon('alter')
                   }}
                 />
+                <span className="hint">freiwillig, wird nicht gespeichert</span>
               </label>
-              {horizon === 'alter' && ageInfo && <p className="hint">{ageInfo.text}</p>}
             </div>
-
-            {cityView && (
-              <>
-                <div className="messages">
-                  {cityView.messages.map((m, i) => (
-                    <article key={m.headline} className={`message${i === 0 ? ' message-lead' : ''}`}>
-                      <h2>{m.headline}</h2>
-                      <p>{m.detail}</p>
-                    </article>
-                  ))}
-                </div>
-                <CitySeasons
-                  past={cityView.today.past}
-                  present={cityView.today.present}
-                  future={cityView.future}
-                  whenLabel={period.label}
-                />
-                <p className="hint">
-                  früher = 1961–1990, heute = 1995–2024, {period.label} = Mittel {period.from}–{period.to} bei „
-                  {chosenName}“ (Erderwärmung {degrees(cityView.future.warming.best)}). Kleine Zahl: wahrscheinlicher
-                  Bereich. Die Wetterdaten sind über etwa 25 km gemittelt; mitten in der Stadt ist es nachts wärmer.
-                </p>
-              </>
-            )}
-            <div className="result-nav">
-              {back}
-              <PressButton className="finale-link" onPress={finish}>
-                <span className="finale-link-text">{CLAIM}</span>
-                <span className="next-arrow" aria-hidden="true">
-                  →
-                </span>
-              </PressButton>
-              <PressButton className="next next-quiet" onPress={() => goTo(1)}>
-                Anderen Weg wählen
-              </PressButton>
-            </div>
+            {horizon === 'alter' && ageInfo && <p className="hint">{ageInfo.text}</p>}
           </section>
+
+          <SeasonCards
+            past={cityView.today.past}
+            present={cityView.today.present}
+            future={cityView.future}
+            whenLabel={period.label}
+          />
+
+          <details className="glass rc-details">
+            <summary>Alle Zahlen genau, mit Spannbreite</summary>
+            <CitySeasons
+              past={cityView.today.past}
+              present={cityView.today.present}
+              future={cityView.future}
+              whenLabel={period.label}
+            />
+            <p className="hint">
+              früher = 1961–1990, heute = 1995–2024, {period.label} = Mittel {period.from}–{period.to} bei „
+              {chosenName}“ (Erderwärmung {degrees(cityView.future.warming.best)}). Kleine Zahl: wahrscheinlicher
+              Bereich. Die Wetterdaten sind über etwa 25 km gemittelt; mitten in der Stadt ist es nachts wärmer.
+            </p>
+          </details>
+
+          <div className="glass rc-nav result-nav">
+            {back}
+            <PressButton className="finale-link" onPress={finish}>
+              <span className="finale-link-text">{CLAIM}</span>
+              <span className="next-arrow" aria-hidden="true">
+                →
+              </span>
+            </PressButton>
+            <PressButton className="next next-quiet" onPress={() => goTo(1)}>
+              Anderen Weg wählen
+            </PressButton>
+          </div>
+          <p className="photo-caption">
+            Bild: {damaged ? theme.damaged.place : theme.photo.place}.
+            {damaged && ' Solche Bilder werden häufiger, wenn die Erde mehr als 2 °C wärmer wird.'}
+          </p>
         </main>
       )}
 
       {showEnd && cityView && (
-        <main className="end">
-          <section className="end-card glass" aria-labelledby="end-title">
-            <p className="end-kicker">Zum Schluss</p>
-            <h1 id="end-title">{CLAIM}</h1>
-            <ul className="end-points">
-              <li>
-                <strong>Deine Entscheidungen zählen.</strong> Wie du lebst, was du wählst und wo du mitredest, bestimmt
-                den Weg mit.
-              </li>
-              <li>
-                <strong>Noch ist nichts entschieden.</strong> Welchen Weg die Welt geht, entscheidet sich in den
-                nächsten Jahren, also in deiner Zeit.
-              </li>
-              <li>
-                <strong>Das Wetter ändert sich spürbar.</strong> In {cityName} gab es früher{' '}
-                {count(cityView.today.past.hotDays)} Hitzetage im Jahr, heute {count(cityView.today.present.hotDays)}.{' '}
-                {sentenceStart(period.label)} sind es je nach Weg {count(cityView.fastest.best.hotDays)} bis{' '}
-                {count(cityView.current.best.hotDays)}.
-              </li>
-              <li>
-                <strong>Wer nach uns kommt, profitiert.</strong> Jeder Wald, den wir schützen, und jede Tonne CO₂, die
-                wir einsparen, hilft der Generation nach uns.
-              </li>
-            </ul>
-            <PressButton className="go" onPress={restart}>
-              Nochmal von vorn <span className="go-arrow" aria-hidden="true">↺</span>
-            </PressButton>
-          </section>
-          <p className="end-thanks">Vielen Dank für deine Teilnahme!</p>
-          <p className="end-place">Bild: {theme.photo.place}</p>
-        </main>
+        <Finale
+          claim={CLAIM}
+          photoPlace={theme.photo.place}
+          onRestart={restart}
+          slides={finaleSlides({
+            city: cityName,
+            when: period.label,
+            past: cityView.today.past.hotDays,
+            present: cityView.today.present.hotDays,
+            best: cityView.fastest.best.hotDays,
+            current: cityView.current.best.hotDays,
+          })}
+        />
       )}
     </div>
   )
 }
 
-/** „um 2100“ → „Um 2100“, „wenn du 70 bist“ → „Wenn du 70 bist,“ */
-function sentenceStart(label: string) {
-  const capital = label.charAt(0).toUpperCase() + label.slice(1)
-  return label.startsWith('wenn') ? `${capital},` : capital
-}

@@ -92,3 +92,56 @@ export function CitySeasons(props: Props) {
     </div>
   )
 }
+
+interface CardRow {
+  key: Key
+  label: string
+  unit: Row['unit']
+}
+
+const SUMMER_CARDS: CardRow[] = [
+  { key: 'summerDays', label: 'Sommertage', unit: 'days' },
+  { key: 'tropicalNights', label: 'Tropennächte', unit: 'days' },
+  { key: 'hottestDay', label: 'heißester Tag', unit: 'degrees' },
+]
+
+const WINTER_CARDS: CardRow[] = [
+  { key: 'frostDays', label: 'Frosttage', unit: 'days' },
+  { key: 'snowDays', label: 'Schneetage', unit: 'days' },
+  { key: 'coldestNight', label: 'kälteste Nacht', unit: 'degrees' },
+]
+
+function Card({ title, rows, kind, past, present, future, whenLabel }: Props & { title: string; rows: CardRow[]; kind: string }) {
+  return (
+    <section className={`glass season-card season-card-${kind}`} aria-label={title}>
+      <h2>{title}</h2>
+      <dl>
+        {rows.map((row) => (
+          <div key={row.key}>
+            <dt>{row.label}</dt>
+            <dd className="season-card-value">
+              {format(future.best[row.key], row.unit)}
+              {row.unit === 'degrees' && <small>°C</small>}
+            </dd>
+            <dd className="season-card-chain">
+              {format(past[row.key], row.unit)} → {format(present[row.key], row.unit)} →{' '}
+              {format(future.best[row.key], row.unit)}
+              <br />
+              früher → heute → {whenLabel}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** Sommer warm, Winter kalt: je drei große Zahlen für den gewählten Weg, darunter früher und heute. */
+export function SeasonCards(props: Props) {
+  return (
+    <div className="season-cards">
+      <Card {...props} title="Sommer" rows={SUMMER_CARDS} kind="summer" />
+      <Card {...props} title="Winter" rows={WINTER_CARDS} kind="winter" />
+    </div>
+  )
+}

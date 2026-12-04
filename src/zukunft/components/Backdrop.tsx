@@ -6,27 +6,31 @@ interface Props {
   damaged: boolean
   /** Gegenbild schon laden, damit es beim Umschalten sofort da ist. */
   loadDamaged: boolean
-  /** Scharf auf Start und Ergebnis, unscharf hinter den Fragen. */
-  mode: 'sharp' | 'blur'
 }
 
 function Layer({ photo, className }: { photo: Photo; className: string }) {
+  const { tall, ...wide } = photoSources(photo)
   return (
-    <img
-      {...photoSources(photo)}
-      sizes="100vw"
-      alt=""
-      className={className}
-      style={{ objectPosition: photo.position }}
-      decoding="async"
-    />
+    <picture>
+      <source media={tall.media} srcSet={tall.srcSet} sizes={tall.sizes} />
+      <img
+        {...wide}
+        alt=""
+        className={className}
+        style={{ objectPosition: photo.position }}
+        decoding="async"
+      />
+    </picture>
   )
 }
 
-/** Das Foto hinter der ganzen App. Es bleibt stehen, der Inhalt scrollt darüber. */
-export function Backdrop({ theme, damaged, loadDamaged, mode }: Props) {
+/**
+ * Das Foto hinter der ganzen App, auf jeder Seite scharf. Es bleibt stehen, der Inhalt
+ * scrollt darüber; nur hinter den Milchglas-Karten wird es weichgezeichnet.
+ */
+export function Backdrop({ theme, damaged, loadDamaged }: Props) {
   return (
-    <div className="backdrop" data-mode={mode} aria-hidden="true">
+    <div className="backdrop" aria-hidden="true">
       <Layer photo={theme.photo} className="backdrop-photo" />
       {loadDamaged && (
         <Layer photo={theme.damaged} className={`backdrop-photo backdrop-damaged${damaged ? ' is-on' : ''}`} />

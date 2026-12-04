@@ -77,7 +77,7 @@ export const SECTORS: readonly Sector[] = [
   {
     id: 'foerderung',
     name: 'Öl, Gas und Kohle fördern',
-    measure: 'Lecks an Gasleitungen und Bohrstellen schließen, weniger fördern',
+    measure: 'Förderung von Öl, Gas und Kohle beenden, bis dahin Lecks an Gasleitungen und Bohrstellen schließen',
     share: 0.1,
     gases: { co2Fossil: 0.35, co2Land: 0, ch4: 0.65, longLived: 0 },
     residual: 0.05,
