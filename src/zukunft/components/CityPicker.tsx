@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { type CityHit, EXAMPLE_CITIES, searchCities } from '../data/cities.ts'
+import { calm } from './device.ts'
 
 export type CitySelection = { kind: 'example'; id: string } | { kind: 'live'; hit: CityHit }
 
@@ -21,7 +22,7 @@ const PROMPTS = [
 function useRotatingPrompt(): string {
   const [index, setIndex] = useState(0)
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (calm()) return
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % PROMPTS.length), 3000)
     return () => window.clearInterval(timer)
   }, [])

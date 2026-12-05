@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { CUSTOM, milestones, PATHS } from '../model/paths.ts'
 import { type Plan, REMOVAL_LEVELS, type RemovalLevel, SECTORS, type SectorId } from '../model/sectors.ts'
 import type { WorldResult } from '../model/scenario.ts'
+import { degrees } from './format.ts'
 import { RollingNumber } from './RollingNumber.tsx'
 
 const TARGET_CHOICES = [2035, 2040, 2045, 2050, 2060, 2070, 2080, 2100] as const
-
-const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
 
 interface Props {
   levelId: string | null

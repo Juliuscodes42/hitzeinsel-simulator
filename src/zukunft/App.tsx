@@ -4,8 +4,10 @@ import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { Finale } from './components/Finale.tsx'
 import { CitySeasons, SeasonCards } from './components/CitySeasons.tsx'
+import { calm } from './components/device.ts'
 import { EarthDetails } from './components/EarthDetails.tsx'
 import { type EarthPath, EarthStory } from './components/EarthStory.tsx'
+import { count, degrees } from './components/format.ts'
 import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
 import { MoneyStory } from './components/MoneyStory.tsx'
@@ -39,8 +41,6 @@ type HorizonChoice = '2050' | '2100' | 'alter'
 
 const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
 /**
  * Wechsel zwischen den Fragen: Die neue Frage federt von unten herein, die alte rutscht nach
  * oben weg; zurück geht es andersherum (siehe ::view-transition im CSS).
@@ -62,9 +62,6 @@ function switchQuestion(dir: 1 | -1, update: () => void, after?: () => void) {
   t.ready.catch(() => {})
   t.finished.finally(() => delete root.dataset.richtung).catch(() => {})
 }
-
-const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
-const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
 
 /** „10 bis 20 Hitzetage im Jahr.“ – vom schnellsten Klimaschutz bis „weiter wie bisher“. */
 function heatRange(low: number, high: number) {

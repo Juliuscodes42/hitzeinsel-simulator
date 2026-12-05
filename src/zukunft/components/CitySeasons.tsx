@@ -1,5 +1,6 @@
 import type { CityMetrics } from '../model/cityClimate.ts'
 import type { CityFuture } from '../model/scenario.ts'
+import { comma, count } from './format.ts'
 
 type Key = keyof CityMetrics
 
@@ -25,8 +26,7 @@ const WINTER: Row[] = [
 ]
 
 function format(value: number, unit: Row['unit']): string {
-  if (unit === 'degrees') return value.toFixed(1).replace('.', ',')
-  return value < 10 ? value.toFixed(1).replace('.', ',') : Math.round(value).toString()
+  return unit === 'degrees' ? comma(value) : count(value)
 }
 
 interface Props {

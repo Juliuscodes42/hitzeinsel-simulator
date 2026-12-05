@@ -3,6 +3,7 @@ import { wrapWords } from './labels.ts'
 import { GLOBAL_LAST_YEAR, globalAnomaly, globalSmoothed } from '../model/cityClimate.ts'
 import type { WorldResult } from '../model/scenario.ts'
 import { WARMING_2024, type WarmingPoint } from '../model/warming.ts'
+import { degrees } from './format.ts'
 import { useWidth } from './useWidth.ts'
 
 /* ---------- Grundmaße ---------- */
@@ -14,8 +15,6 @@ const MIN_SPAN = 12
 const SMALL_LINE = 13
 /** Geschätzte Breite eines Zeichens im Werte-Kasten (12px-Schrift), eher großzügig. */
 const TIP_CHAR = 6.2
-
-const degrees = (v: number, digits = 1) => `${v.toFixed(digits).replace('.', ',')}\u00a0°C`
 
 /** Feste Ausschnitte zum Antippen. */
 const PRESETS: { label: string; range: [number, number] }[] = [

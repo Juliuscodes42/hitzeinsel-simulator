@@ -23,6 +23,7 @@ import {
   stepSpring,
   TICK_SECONDS,
 } from '../model/moneyStory.ts'
+import { calm, coarse } from './device.ts'
 import { PressButton } from './PressButton.tsx'
 import { attachStepInput } from './stepInput.ts'
 
@@ -30,8 +31,6 @@ import { attachStepInput } from './stepInput.ts'
 const OPENED = Date.now()
 
 const LAST = STEP_COUNT - 1
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-const coarse = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 
 /** Farbe der Welle, die beim Einrasten durch den Ring läuft. */

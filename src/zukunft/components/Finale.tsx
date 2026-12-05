@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { Slide } from '../model/messages.ts'
+import { calm } from './device.ts'
 import { PressButton } from './PressButton.tsx'
 import { attachStepInput } from './stepInput.ts'
 
@@ -22,7 +23,6 @@ interface Card {
   leaving: boolean
 }
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /**
  * Der Schluss: ein Satz pro Bildschirm. Wie im Geld-Teil rastet jeder Ruck genau einen

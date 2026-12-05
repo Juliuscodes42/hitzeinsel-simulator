@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { comma, count } from './format.ts'
 import { placeLabels, scaleSteps } from './labels.ts'
 import { useWidth } from './useWidth.ts'
 
@@ -31,8 +32,7 @@ interface Label {
 /** Unter dieser Breite stehen unter der Skala nur „Dein Weg“, die anderen Wege in der Liste darunter. */
 const COMPACT_BELOW = 520
 
-const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
-const tick = (v: number, step: number) => (step < 1 ? v.toFixed(1).replace('.', ',') : String(v))
+const tick = (v: number, step: number) => (step < 1 ? comma(v) : String(v))
 
 /**
  * Der Wegweiser: ein Strahl mit den Hitzetagen früher, heute und bei jedem Weg.

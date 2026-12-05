@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Photo } from '../data/themes.ts'
 import {
   bandOutline,
@@ -19,15 +19,14 @@ import {
 import { rubberBand } from '../model/moneyStory.ts'
 import type { WorldResult } from '../model/scenario.ts'
 import { WARMING_2024 } from '../model/warming.ts'
+import { calm, coarse } from './device.ts'
+import { Dialog } from './Dialog.tsx'
+import { comma } from './format.ts'
 import { PressButton } from './PressButton.tsx'
 import { RollingNumber } from './RollingNumber.tsx'
 import { attachStepInput } from './stepInput.ts'
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-const coarse = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
-
-const de = (v: number, digits = 1) => v.toFixed(digits).replace('.', ',')
-const deg = (v: number) => `${de(v)} °C`
+const deg = (v: number) => `${comma(v)} °C`
 /** Farbe der großen Zahl: grün bis 1,5 °C, orange bis 2 °C, darüber rot. */
 const tone = (v: number) => (v > 2 ? 'ms-damage' : v > 1.5 ? 'ms-fossil' : 'ms-clean')
 
@@ -105,7 +104,7 @@ function stepContent(step: number, s: StoryData): ReactNode {
         <>
           <p className="ms-kick">Die anderen Wege</p>
           <p className="ms-num es-num-mid">
-            {de(s.range[0])} bis {deg(s.range[1])}
+            {comma(s.range[0])} bis {deg(s.range[1])}
           </p>
           <h2>Welche Zahl es wird, ist noch offen.</h2>
           <ul className="es-others">
@@ -137,7 +136,7 @@ function stepContent(step: number, s: StoryData): ReactNode {
           <p className="ms-num ms-clean">{f.neutralYear}</p>
           <h2>Ab dann kommt unterm Strich kein Treibhausgas mehr dazu.</h2>
           <p className="ms-text">
-            Heute sind es <b>{de(f.emitNow, 0)} Milliarden Tonnen</b> im Jahr. Erst bei null hört die Erde ungefähr auf,
+            Heute sind es <b>{comma(f.emitNow, 0)} Milliarden Tonnen</b> im Jahr. Erst bei null hört die Erde ungefähr auf,
             wärmer zu werden.
           </p>
         </>
@@ -147,7 +146,7 @@ function stepContent(step: number, s: StoryData): ReactNode {
           <p className="ms-num ms-damage">nie</p>
           <h2>Bei deinem Weg kommen auch 2100 noch Treibhausgase dazu.</h2>
           <p className="ms-text">
-            <b>{de(f.emitEnd, 0)} Milliarden Tonnen</b> im Jahr, heute sind es {de(f.emitNow, 0)}. Solange etwas
+            <b>{comma(f.emitEnd, 0)} Milliarden Tonnen</b> im Jahr, heute sind es {comma(f.emitNow, 0)}. Solange etwas
             dazukommt, wird es weiter wärmer.
           </p>
         </>
@@ -186,7 +185,7 @@ function EarthChart({ w, h, cur, paths, chosenId }: ChartProps) {
 
   // Beschriftungen bei 2100: im Schritt „Dein Weg“ an ihrer Stelle, bei allen Wegen auseinandergeschoben.
   const natural = paths.map((p) => Y(earthFacts(p.result).end) + 4)
-  const spread = spreadLabels(natural, narrow ? 14 : 31,h - m.b - (narrow ? 0 : 14))
+  const spread = spreadLabels(natural, narrow ? 14 : 31, h - m.b - (narrow ? 0 : 14))
   const tag = (p: EarthPath, i: number) => {
     const end = earthFacts(p.result).end
     const shift = cur >= 3 ? spread[i] - natural[i] : 0
@@ -350,7 +349,6 @@ export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false
   const pullRing = useRef<SVGCircleElement>(null)
   const engine = useRef<{ go: (dir: -1 | 1) => void } | null>(null)
   const detailsDialog = useRef<HTMLDialogElement>(null)
-  const detailsTitle = useId()
   const done = useRef(onDone)
 
   useLayoutEffect(() => {
@@ -486,29 +484,9 @@ export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false
       <p className="ms-credit">Bild: {photo.place}</p>
 
       {details && (
-        <dialog
-          ref={detailsDialog}
-          className="info-dialog es-details"
-          aria-labelledby={detailsTitle}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) e.currentTarget.close()
-          }}
-        >
-          <div className="info-content">
-            <div className="info-header">
-              <h2 id={detailsTitle}>Die Kurve genau</h2>
-              <button
-                type="button"
-                className="info-close"
-                onClick={() => detailsDialog.current?.close()}
-                aria-label="Schließen"
-              >
-                ×
-              </button>
-            </div>
-            {details}
-          </div>
-        </dialog>
+        <Dialog ref={detailsDialog} title="Die Kurve genau" className="es-details">
+          {details}
+        </Dialog>
       )}
     </main>
   )

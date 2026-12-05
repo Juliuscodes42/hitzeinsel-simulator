@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { calm } from './device.ts'
 
 interface Props {
   value: number
@@ -12,7 +13,6 @@ interface Props {
 const OMEGA = 9
 const settle = (t: number) => 1 - (1 + OMEGA * t) * Math.exp(-OMEGA * t)
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /**
  * Eine Zahl, die zu ihrem neuen Wert rollt statt zu springen.
