@@ -42,8 +42,6 @@ export const HORIZONS = [
   { id: '2100', label: 'um 2100', from: 2081, to: 2100 },
 ] as const
 
-export type HorizonId = (typeof HORIZONS)[number]['id']
-
 /** Zeitraum um ein beliebiges Jahr (z. B. „wenn du 70 bist“), höchstens bis 2100. */
 export function horizonAround(year: number) {
   const to = Math.min(2100, year + 9)

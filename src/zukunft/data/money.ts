@@ -67,11 +67,5 @@ export const FOSSIL_SUPPORT: MoneyFigure[] = [
   },
 ]
 
-/** Weltbevölkerung 2025, gerundet (Vereinte Nationen, World Population Prospects 2024). */
-export const WORLD_POPULATION = 8.2e9
-
 /** Was pro Jahr für 1,5 °C noch fehlt, in Billionen US-Dollar. */
 export const cleanGap = () => CLEAN_NEEDED.value - CLEAN_TODAY.value
-
-/** Billionen US-Dollar pro Jahr, umgerechnet auf US-Dollar pro Mensch und Tag. */
-export const perPersonPerDay = (trillionsPerYear: number) => (trillionsPerYear * 1e12) / WORLD_POPULATION / 365

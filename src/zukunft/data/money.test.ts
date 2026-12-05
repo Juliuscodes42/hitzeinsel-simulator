@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { CLEAN_NEEDED, CLEAN_TODAY, cleanGap, FOSSIL_SUPPORT, perPersonPerDay } from './money.ts'
+import { CLEAN_NEEDED, CLEAN_TODAY, cleanGap, FOSSIL_SUPPORT } from './money.ts'
 
 describe('Geld für Klimaschutz', () => {
   it('Lücke bis 1,5 °C ist etwa 2,3 Billionen Dollar pro Jahr', () => {
     expect(cleanGap()).toBeCloseTo(2.3, 5)
     expect(CLEAN_NEEDED.value).toBeGreaterThan(CLEAN_TODAY.value)
-  })
-
-  it('die Lücke sind etwa 75 US-Cent pro Mensch und Tag', () => {
-    const dollars = perPersonPerDay(cleanGap())
-    expect(dollars).toBeGreaterThan(0.7)
-    expect(dollars).toBeLessThan(0.8)
   })
 
   it('jede Stufe der fossilen Hilfe enthält die vorige', () => {

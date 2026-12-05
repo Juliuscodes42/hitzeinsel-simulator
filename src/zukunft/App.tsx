@@ -58,6 +58,8 @@ function switchQuestion(dir: 1 | -1, update: () => void, after?: () => void) {
   const root = document.documentElement
   root.dataset.richtung = dir > 0 ? 'vor' : 'zurueck'
   const t = document.startViewTransition(run)
+  // Kommt der nächste Wechsel, bevor dieser fertig ist, wird er übersprungen: kein Fehler.
+  t.ready.catch(() => {})
   t.finished.finally(() => delete root.dataset.richtung).catch(() => {})
 }
 
@@ -76,13 +78,12 @@ interface QuestionProps {
   lead: ReactNode
   children: ReactNode
   footer?: ReactNode
-  wide?: boolean
 }
 
 /** Eine Frage auf einer Milchglas-Karte über dem unscharfen Foto. */
-function Question({ index, title, lead, children, footer, wide }: QuestionProps) {
+function Question({ index, title, lead, children, footer }: QuestionProps) {
   return (
-    <section className={`question glass${wide ? ' question-wide' : ''}`} aria-labelledby={`question-${index}`}>
+    <section className="question glass" aria-labelledby={`question-${index}`}>
       <p className="question-kicker">
         Frage {index + 1} von {STEPS.length}
       </p>

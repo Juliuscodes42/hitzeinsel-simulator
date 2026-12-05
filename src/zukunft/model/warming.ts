@@ -20,8 +20,6 @@ export const WARMING_2024 = 1.36
 /** TCRE in °C je 1000 Gt CO₂: Bestwert und wahrscheinlicher Bereich (IPCC AR6 WGI SPM D.1.1). */
 export const TCRE = { best: 0.45, low: 0.27, high: 0.63 } as const
 
-export type TcreCase = keyof typeof TCRE
-
 /** Treibhauspotenzial über 100 Jahre (IPCC AR6 WGI, Tabelle 7.15). */
 export const GWP100 = { ch4: 27.9, n2o: 273 } as const
 

@@ -321,7 +321,6 @@ select {
   view-transition-name: frage-2;
 }
 
-.app[data-screen='question'][data-step='2'] .stage,
 .app[data-screen='earth'] .ms {
   view-transition-name: frage-3;
 }
@@ -516,10 +515,6 @@ select {
   gap: 0.9rem;
   padding: 1.4rem 1.15rem 1.2rem;
   min-width: 0;
-}
-
-.question-wide {
-  max-width: 64rem;
 }
 
 .question-kicker {
@@ -2774,39 +2769,6 @@ select {
   display: block;
   font-size: 0.75rem;
   color: var(--text-leise);
-}
-
-/* ---------- Erde auf Milchglas ---------- */
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: 0.75rem;
-}
-
-.fact {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.9rem;
-  border-radius: 14px;
-  background: var(--flaeche-leise);
-  border: 1px solid var(--linie);
-}
-
-.fact-value {
-  font-family: var(--serif);
-  font-size: 1.9rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.fact-label {
-  font-size: 0.85rem;
-  color: var(--text-leise);
-}
-
-.glass .chart {
-  background: rgb(0 0 0 / 0.22);
 }
 
 /* ---------- Ergebnis: der Wegweiser ---------- */
