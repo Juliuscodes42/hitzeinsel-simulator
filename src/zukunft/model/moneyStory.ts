@@ -114,7 +114,7 @@ export const STEP_COUNT = CHART_STATES.length
 /**
  * Foto hinter jedem Schritt: Bei Kohle, Öl, Gas und Schäden zeigt es, was sie anrichten,
  * bei „Kein Geld der Welt bringt das zurück“ das Gegenbild des Motivs, sonst das Motiv selbst.
- * Beim Zähler (Schritt 0) steht `fossil`, eine der Raffinerien aus FOSSIL_PHOTOS, die pro Besuch wechselt.
+ * Beim Zähler (Schritt 0) steht `fossil`, eins der Bilder aus FOSSIL_PHOTOS, das pro Besuch wechselt.
  * Beim zweiten fossilen Schritt steht immer die Gasfackel.
  */
 export function moneyBackdrop(step: number, theme: Theme, fossil: Photo = MONEY_PHOTOS.raffinerie): Photo {

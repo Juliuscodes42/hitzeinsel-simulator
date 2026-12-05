@@ -415,7 +415,8 @@ export const THEMES: readonly Theme[] = [
 /**
  * Bilder für „Kann sich die Welt das leisten?“: Was Kohle, Öl und Gas anrichten.
  * Sie erscheinen bei den Schritten über fossiles Geld und Schäden, unabhängig vom Motiv.
- * Beim Zähler steht eine der beiden Raffinerien (FOSSIL_PHOTOS), sie wechselt von Besuch zu Besuch.
+ * Beim Zähler steht eins von drei Bildern (FOSSIL_PHOTOS): zwei Raffinerien und der Tagebau Garzweiler.
+ * Es wechselt von Besuch zu Besuch.
  * Beim zweiten fossilen Schritt kommt jedes Mal die Gasfackel, weil sie am stärksten wirkt.
  */
 export const MONEY_PHOTOS = {
@@ -486,10 +487,10 @@ export const MONEY_PHOTOS = {
   },
 } as const satisfies Record<string, Photo>
 
-/** Fotos für den Zähler am Anfang des Geld-Teils: eine der beiden Raffinerien. */
-export const FOSSIL_PHOTOS: readonly Photo[] = [MONEY_PHOTOS.tuerkei, MONEY_PHOTOS.raffinerie]
+/** Fotos für den Zähler am Anfang des Geld-Teils: Öl (zwei Raffinerien) und Kohle (Garzweiler, aus Deutschland). */
+export const FOSSIL_PHOTOS: readonly Photo[] = [MONEY_PHOTOS.tuerkei, MONEY_PHOTOS.raffinerie, MONEY_PHOTOS.kohle]
 
-/** Alle Fotos, die der Geld-Teil zeigen kann, für die Quellenliste. Der Tagebau ist zurzeit nicht dabei. */
+/** Alle Fotos, die der Geld-Teil zeigen kann, für die Quellenliste. */
 export const MONEY_SHOWN: readonly Photo[] = [...FOSSIL_PHOTOS, MONEY_PHOTOS.gasfackel, MONEY_PHOTOS.duerre]
 
 /** Foto für den Zähler, auf Wunsch ein anderes als `except`. */
@@ -574,6 +575,12 @@ export function photoSources(photo: Photo) {
     tall: { srcSet: tall, sizes: cover(TALL_RATIO), media: '(orientation: portrait)' },
   }
 }
+
+/**
+ * Nachgeschärfter Hochformat-Ausschnitt (bilder/*-hoch-scharf.jpg) für die Fotoansicht auf dem Handy.
+ * Es gibt ihn für alle Negativbilder; erzeugt mit scripts/build-scharf.py.
+ */
+export const photoSharp = (photo: Photo) => `./bilder/${photo.file}-hoch-scharf.jpg`
 
 /** Kleines Vorschaubild (bilder/*-klein.jpg), etwa für den Foto-Knopf im Geld-Teil. */
 export const photoThumb = (photo: Photo) => `./bilder/${photo.file}-klein.jpg`

@@ -67,7 +67,7 @@ export function attachStepInput(el: HTMLElement, h: StepHandlers, reduce: boolea
   }
 
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || (e.target as Element).closest('button, a, input, label, summary, [data-no-step]')) return
+    if (e.button !== 0 || (e.target as Element).closest('button, a, input, label, summary, dialog, [data-no-step]')) return
     if (swallowed()) return
     drag = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: performance.now(), v: 0 }
     try {

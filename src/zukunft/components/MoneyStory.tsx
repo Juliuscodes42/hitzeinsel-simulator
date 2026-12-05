@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { photoSources, photoThumb, type Photo, type Theme } from '../data/themes.ts'
+import { photoSharp, photoSources, photoThumb, type Photo, type Theme } from '../data/themes.ts'
 import {
   ANGLE_CLEAN,
   ANGLE_FOSSIL,
@@ -231,6 +231,8 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
   const [cur, setCur] = useState(0)
   /** Foto-Ansicht: Die Karte fällt weg, das Negativbild steht frei. */
   const [peek, setPeek] = useState(false)
+  /** In der Fotoansicht auf dem Handy: das ganze Querformat statt des bildschirmfüllenden Ausschnitts. */
+  const [whole, setWhole] = useState(false)
   const peekOpen = useRef(false)
   const chip = useRef<HTMLButtonElement>(null)
   const peekBack = useRef<HTMLButtonElement>(null)
@@ -519,7 +521,10 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
             ref={chip}
             type="button"
             className="ms-chip"
-            onClick={() => setPeek(true)}
+            onClick={() => {
+              setWhole(false)
+              setPeek(true)
+            }}
             aria-label={`Foto ansehen: ${photo.place}`}
           >
             <img src={photoThumb(photo)} alt="" />
@@ -637,7 +642,9 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
           if (!(e.target as Element).closest('.ms-peek-bar')) setPeek(false)
         }}
       >
-        {portrait && <img className="ms-peek-photo" alt="" {...wideSources(photo)} />}
+        {/* Hochformat: Der nachgeschärfte Ausschnitt füllt den Bildschirm; auf Wunsch das ganze Querformat darüber. */}
+        {portrait && <img className="ms-peek-photo ms-peek-fill" alt="" src={photoSharp(photo)} />}
+        {portrait && whole && <img className="ms-peek-photo" alt="" {...wideSources(photo)} />}
         <div className="ms-peek-bar" data-no-step role="group" aria-label="Foto">
           <p className="ms-peek-text">
             <b>{photo.place}</b>
@@ -646,9 +653,16 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
               Foto: {photo.author} · {photo.license}
             </small>
           </p>
-          <button ref={peekBack} type="button" className="ms-peek-back" onClick={() => setPeek(false)}>
-            Zurück zum Text
-          </button>
+          <span className="ms-peek-actions">
+            {portrait && (
+              <button type="button" className="ms-peek-mode" aria-pressed={whole} onClick={() => setWhole((w) => !w)}>
+                {whole ? 'Bildschirm füllen' : 'Ganzes Foto'}
+              </button>
+            )}
+            <button ref={peekBack} type="button" className="ms-peek-back" onClick={() => setPeek(false)}>
+              Zurück zum Text
+            </button>
+          </span>
         </div>
       </div>
     </main>

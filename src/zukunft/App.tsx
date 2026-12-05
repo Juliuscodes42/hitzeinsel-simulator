@@ -4,6 +4,7 @@ import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { Finale } from './components/Finale.tsx'
 import { CitySeasons, SeasonCards } from './components/CitySeasons.tsx'
+import { EarthDetails } from './components/EarthDetails.tsx'
 import { type EarthPath, EarthStory } from './components/EarthStory.tsx'
 import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
@@ -103,7 +104,7 @@ export default function App() {
   const [upcoming, setUpcoming] = useState<Theme | null>(null)
   /** Das Foto von eben, das nach „Nochmal von vorn“ über dem neuen Motiv ausblendet. */
   const [fading, setFading] = useState<Photo | null>(null)
-  /** Foto beim Zähler im Geld-Teil: eine der beiden Raffinerien, beim Neustart die andere. */
+  /** Foto beim Zähler im Geld-Teil: eine Raffinerie oder der Tagebau, beim Neustart ein anderes. */
   const [fossil, setFossil] = useState(() => pickFossil())
   const [started, setStarted] = useState(false)
   const [step, setStep] = useState(0)
@@ -441,14 +442,25 @@ export default function App() {
         />
       )}
 
-      {showEarth && levelId && (
+      {showEarth && levelId && chosen && (
+        // Kein Neustart, wenn im Fenster „Kurve genau ansehen“ ein anderer Weg gewählt wird:
+        // Die Geschichte bleibt beim Schritt und zeigt den neuen Weg.
         <EarthStory
-          key={`${earthEntry.at}-${levelId}`}
+          key={earthEntry.at}
           paths={earthPaths}
           chosenId={levelId}
           photo={shownPhoto}
           startAt={earthEntry.at}
           settle={earthEntry.settle}
+          details={
+            <EarthDetails
+              chosen={chosen}
+              chosenName={chosenName}
+              levelId={levelId}
+              reference={LEVEL_RESULTS.weiter}
+              onLevel={setLevelId}
+            />
+          }
           onBack={() => goTo(1)}
           onDone={openMoney}
         />

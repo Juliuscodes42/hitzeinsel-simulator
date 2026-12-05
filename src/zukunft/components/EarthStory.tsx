@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Photo } from '../data/themes.ts'
 import {
   bandOutline,
@@ -52,6 +52,8 @@ interface StoryData {
   others: EarthPath[]
   range: [number, number]
   dip: boolean
+  /** Öffnet „Kurve genau ansehen“, wenn es das Fenster gibt. */
+  onDetails?: () => void
 }
 
 /** Die fünf Sätze. */
@@ -117,6 +119,13 @@ function stepContent(step: number, s: StoryData): ReactNode {
             <p className="ms-meta">
               Bei schnellem Klimaschutz steigt die Kurve erst noch kurz an: Kohle und Öl erzeugen auch Dunst, der die Erde
               kühlt. Fällt er weg, zeigt sich die Erwärmung, die er versteckt hat.
+            </p>
+          )}
+          {s.onDetails && (
+            <p className="es-more-row">
+              <button type="button" className="es-more" onClick={s.onDetails}>
+                Kurve genau ansehen <span aria-hidden="true">→</span>
+              </button>
             </p>
           )}
         </>
@@ -319,6 +328,8 @@ interface Props {
   startAt?: number
   /** Gerade mit Schwung hereingescrollt: kurz stillhalten, damit der Rest des Schwungs nicht weiterblättert. */
   settle?: boolean
+  /** Inhalt für „Kurve genau ansehen“: ausführliche Kurve, Ausstoß und Wege-Umschalter. */
+  details?: ReactNode
   onBack: () => void
   /** Weiter in den Geld-Teil: per Knopf, oder `byScroll`, wenn man am letzten Schritt weiterscrollt. */
   onDone: (byScroll?: boolean) => void
@@ -328,7 +339,7 @@ interface Props {
  * „Was passiert mit der Erde?“ als Schritt-Geschichte, mit derselben Raste wie der Geld-Teil.
  * Wer am letzten Schritt weiterscrollt, landet ohne Bruch bei „Kann sich die Welt das leisten?“.
  */
-export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false, onBack, onDone }: Props) {
+export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false, details, onBack, onDone }: Props) {
   const first = Math.min(EARTH_LAST, Math.max(0, startAt))
   const [cur, setCur] = useState(first)
   const [cards, setCards] = useState<Card[]>([{ id: 0, step: first, dir: 1, leaving: false }])
@@ -338,6 +349,8 @@ export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false
   const card = useRef<HTMLDivElement>(null)
   const pullRing = useRef<SVGCircleElement>(null)
   const engine = useRef<{ go: (dir: -1 | 1) => void } | null>(null)
+  const detailsDialog = useRef<HTMLDialogElement>(null)
+  const detailsTitle = useId()
   const done = useRef(onDone)
 
   useLayoutEffect(() => {
@@ -412,6 +425,7 @@ export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false
     others,
     range: endRange(paths.map((p) => p.result)),
     dip: paths.some((p) => peaksEarly(earthFacts(p.result))),
+    onDetails: details ? () => detailsDialog.current?.showModal() : undefined,
   }
   const coarseInput = coarse()
 
@@ -470,6 +484,32 @@ export function EarthStory({ paths, chosenId, photo, startAt = 0, settle = false
         </span>
       </footer>
       <p className="ms-credit">Bild: {photo.place}</p>
+
+      {details && (
+        <dialog
+          ref={detailsDialog}
+          className="info-dialog es-details"
+          aria-labelledby={detailsTitle}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close()
+          }}
+        >
+          <div className="info-content">
+            <div className="info-header">
+              <h2 id={detailsTitle}>Die Kurve genau</h2>
+              <button
+                type="button"
+                className="info-close"
+                onClick={() => detailsDialog.current?.close()}
+                aria-label="Schließen"
+              >
+                ×
+              </button>
+            </div>
+            {details}
+          </div>
+        </dialog>
+      )}
     </main>
   )
 }
