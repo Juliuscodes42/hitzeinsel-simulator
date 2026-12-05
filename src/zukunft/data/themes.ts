@@ -22,6 +22,8 @@ export interface Photo {
   author: string
   license: string
   url: string
+  /** Ein Satz dazu für die Foto-Ansicht im Geld-Teil (sonst ein allgemeiner). */
+  about?: string
 }
 
 export interface Theme {
@@ -315,11 +317,105 @@ export const THEMES: readonly Theme[] = [
       url: 'https://commons.wikimedia.org/wiki/File:Dead_trees_at_Lusen_mountain_in_Bavaria.jpg',
     },
   },
+  {
+    id: 'regenwald',
+    name: 'Regenwald',
+    headline: 'Dieser Wald macht seine eigenen Wolken.',
+    sub: 'Was passiert mit ihm, wenn es wärmer wird? Und bei dir?',
+    accent: '#1f7a5a',
+    photo: {
+      file: 'regenwald',
+      place: 'Nebel steigt aus dem Regenwald am Kinabalu, Borneo',
+      position: '33% 50%',
+      ratio: 1.5,
+      wide: [1280, 1920, 2880, 3840],
+      tall: [1000, 1587],
+      title: 'Rainforest cloud forming Kinabalu Sabah Borneo Kampong Kundasang 4',
+      author: 'kallerna',
+      license: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Rainforest_cloud_forming_Kinabalu_Sabah_Borneo_Kampong_Kundasang_4.jpg',
+    },
+    damaged: {
+      file: 'regenwald-c',
+      place: 'Kalimantan, Borneo, 2019: Statt Wolken steigt Rauch auf, ein Hubschrauber löscht',
+      position: '25% 50%',
+      ratio: 1.5,
+      wide: [1280, 1920, 2880],
+      tall: [1000, 1240],
+      title: 'Water Bombing',
+      author: 'DenY Krisbiyantoro',
+      license: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Water_Bombing.jpg',
+    },
+  },
+  {
+    id: 'otway',
+    name: 'Farnwald',
+    headline: 'Hier tropft es das ganze Jahr.',
+    sub: 'Wie lange bleibt es so feucht? Und wie wird es bei dir?',
+    accent: '#2f6b4a',
+    photo: {
+      file: 'otway',
+      place: 'Beauchamp Falls im Regenwald des Great Otway, Australien',
+      position: '71% 50%',
+      ratio: 1.5,
+      wide: [1280, 1920, 2880, 3840],
+      tall: [1000, 1587],
+      title: 'Beech Forest (AU), Great Otway National Park, Beauchamp Falls -- 2019 -- 1271',
+      author: 'Dietmar Rabich',
+      license: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Beech_Forest_(AU),_Great_Otway_National_Park,_Beauchamp_Falls_--_2019_--_1271.jpg',
+    },
+    damaged: {
+      file: 'otway-c',
+      place: 'New South Wales, Januar 2020: Wald nach den großen Buschfeuern',
+      position: '50% 50%',
+      ratio: 1.333,
+      wide: [1280, 1920, 2880, 3840],
+      tall: [1000, 1600],
+      title: 'Tragic burnt forest summer fires Australia 2019 20 NSW Cirrajugg',
+      author: 'Melanie Lazarow',
+      license: 'CC0',
+      url: 'https://commons.wikimedia.org/wiki/File:Tragic_burnt_forest_summer_fires_Australia_2019_20_NSW_Cirrajugg_(49803961338).jpg',
+    },
+  },
+  {
+    id: 'buchenwald',
+    name: 'Buchenwald',
+    headline: 'Dieser Wald darf einfach Wald sein.',
+    sub: 'Wie übersteht er heiße Sommer? Und du?',
+    accent: '#4f7a1a',
+    photo: {
+      file: 'buchenwald',
+      place: 'Naturwaldreservat Wildacker, Unterfranken, im Mai',
+      position: '54% 50%',
+      ratio: 1.5,
+      wide: [1280, 1920, 2880, 3840],
+      tall: [1000, 1587],
+      title: 'Im Naturwaldreservat Wildacker 15',
+      author: 'Stephan van Helden',
+      license: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Im_Naturwaldreservat_Wildacker_15.jpg',
+    },
+    damaged: {
+      file: 'buchenwald-c',
+      place: 'Harz: tote Fichten, der Borkenkäfer ist aktiv',
+      position: '43% 50%',
+      ratio: 1.748,
+      wide: [1280, 1920, 2880, 3840],
+      tall: [1000, 1362],
+      title: 'Tote Bäume im Harz. Der Borkenkäfer ist aktiv',
+      author: 'Bienenfreund2018',
+      license: 'CC BY-SA 4.0',
+      url: 'https://commons.wikimedia.org/wiki/File:Tote_B%C3%A4ume_im_Harz._Der_Borkenk%C3%A4fer_ist_aktiv.jpg',
+    },
+  },
 ]
 
 /**
  * Bilder für „Kann sich die Welt das leisten?“: Was Kohle, Öl und Gas anrichten.
  * Sie erscheinen bei den Schritten über fossiles Geld und Schäden, unabhängig vom Motiv.
+ * Beim Zähler steht eins von drei Fotos (FOSSIL_PHOTOS), es wechselt von Besuch zu Besuch.
  */
 export const MONEY_PHOTOS = {
   kohle: {
@@ -333,18 +429,46 @@ export const MONEY_PHOTOS = {
     author: 'Arne Müseler',
     license: 'CC BY-SA 3.0 DE',
     url: 'https://commons.wikimedia.org/wiki/File:Garzweiler_surface_mine_Bucket-wheel_excavator_2019_1.jpg',
+    about: 'Für den Tagebau mussten ganze Dörfer weichen.',
+  },
+  gasfackel: {
+    file: 'geld-gasfackel',
+    place: 'Gasfackel der Ölplattform N’Kossa vor der Küste des Kongo',
+    position: '41% 50%',
+    ratio: 1.5,
+    wide: [1280, 1920, 2880, 3360],
+    tall: [1000, 1389],
+    title: "Torchère de la plate-forme pétrolière N'Kossa (Congo) (Ifremer 00550-66160 - 13806)",
+    author: 'Stéphane Lesbats, Ifremer',
+    license: 'CC BY 4.0',
+    url: 'https://commons.wikimedia.org/wiki/File:Torch%C3%A8re_de_la_plate-forme_p%C3%A9troli%C3%A8re_N%27Kossa_(Congo)_(Ifremer_00550-66160_-_13806).jpg',
+    about: 'Gas, das beim Ölfördern mit hochkommt, wird oft einfach abgefackelt.',
+  },
+  tuerkei: {
+    file: 'geld-tuerkei',
+    place: 'Öl- und Gasraffinerie in der Türkei, 2015',
+    position: '54% 50%',
+    ratio: 1.5,
+    wide: [1280, 1920, 2880, 3840],
+    tall: [1000, 1587],
+    title: 'Refinery',
+    author: 'isakarakus',
+    license: 'CC0',
+    url: 'https://commons.wikimedia.org/wiki/File:Refinery.jpg',
+    about: 'Aus Rohöl und Gas werden hier Benzin, Diesel und Heizöl.',
   },
   raffinerie: {
-    file: 'geld-raffinerie',
-    place: 'Ölraffinerie Collombey und Kraftwerk Chavalon, Schweiz',
-    position: '80% 50%',
-    ratio: 1.778,
+    file: 'geld-fawley',
+    place: 'Fackeln der Ölraffinerie Fawley, England, 2025',
+    position: '41% 50%',
+    ratio: 1.416,
     wide: [1280, 1920, 2880, 3840],
-    tall: [1000, 1339],
-    title: 'Raffinerie de Collombey et centrale thermique de Chavalon',
-    author: 'Christian David',
+    tall: [1000, 1600],
+    title: 'Flares at Fawley oil refinery, Hampshire, England',
+    author: 'ITookSomePhotos',
     license: 'CC BY-SA 4.0',
-    url: 'https://commons.wikimedia.org/wiki/File:Raffinerie_de_Collombey_et_centrale_thermique_de_Chavalon.jpg',
+    url: 'https://commons.wikimedia.org/wiki/File:Flares_at_Fawley_oil_refinery,_Hampshire,_England.jpg',
+    about: 'Die Raffinerie ist in Betrieb. Die Fackeln verbrennen Gas, das gerade nicht gebraucht wird.',
   },
   duerre: {
     file: 'geld-duerre',
@@ -357,8 +481,18 @@ export const MONEY_PHOTOS = {
     author: 'Friedrich Haag',
     license: 'CC BY-SA 4.0',
     url: 'https://commons.wikimedia.org/wiki/File:Klimawandel_003_2016_06_06.jpg',
+    about: 'Bei Dürre reißt der Boden auf, Ernten vertrocknen.',
   },
 } as const satisfies Record<string, Photo>
+
+/** Fotos für den Zähler am Anfang des Geld-Teils: Tagebau, Bohrinsel, Raffinerie. */
+export const FOSSIL_PHOTOS: readonly Photo[] = [MONEY_PHOTOS.kohle, MONEY_PHOTOS.gasfackel, MONEY_PHOTOS.tuerkei]
+
+/** Foto für den Zähler, auf Wunsch ein anderes als `except`. */
+export function pickFossil(random: () => number = Math.random, except?: Photo): Photo {
+  const pool = FOSSIL_PHOTOS.filter((p) => p !== except)
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]
+}
 
 /** Ab dieser Erwärmung im Jahr 2100 zeigt die App das Gegenbild: Das Pariser Ziel von „deutlich unter 2 °C“ ist verfehlt. */
 export const DAMAGED_ABOVE = 2
@@ -388,12 +522,29 @@ export function pickTheme(store: Store | null = sessionStore(), random: () => nu
     // Speicher nicht lesbar: neu ziehen.
   }
   const theme = THEMES[Math.min(THEMES.length - 1, Math.floor(random() * THEMES.length))]
+  rememberTheme(theme, store)
+  return theme
+}
+
+/**
+ * Motiv für „Nochmal von vorn“: nie dasselbe wie eben, und möglichst eins, das in diesem
+ * Besuch noch nicht dran war. Erst wenn alle durch sind, geht es wieder von vorn los.
+ * Die App zieht es schon beim Schluss, damit das Foto beim Neustart fertig geladen ist.
+ */
+export function nextTheme(current: Theme, seen: ReadonlySet<string>, random: () => number = Math.random): Theme {
+  const others = THEMES.filter((t) => t.id !== current.id)
+  const fresh = others.filter((t) => !seen.has(t.id))
+  const pool = fresh.length > 0 ? fresh : others
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]
+}
+
+/** Motiv für den Rest des Besuchs merken, auch über Neuladen hinweg. */
+export function rememberTheme(theme: Theme, store: Store | null = sessionStore()) {
   try {
     store?.setItem(STORAGE_KEY, theme.id)
   } catch {
     // Nicht schlimm: Dann gibt es beim Neuladen eben ein anderes Motiv.
   }
-  return theme
 }
 
 /** Breite durch Höhe der Hochformat-Ausschnitte (bilder/*-hoch-*.jpg). */
@@ -419,3 +570,6 @@ export function photoSources(photo: Photo) {
     tall: { srcSet: tall, sizes: cover(TALL_RATIO), media: '(orientation: portrait)' },
   }
 }
+
+/** Kleines Vorschaubild (bilder/*-klein.jpg), etwa für den Foto-Knopf im Geld-Teil. */
+export const photoThumb = (photo: Photo) => `./bilder/${photo.file}-klein.jpg`

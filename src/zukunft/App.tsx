@@ -8,10 +8,20 @@ import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
 import { MoneyStory } from './components/MoneyStory.tsx'
 import { PressButton } from './components/PressButton.tsx'
+import { RollingNumber } from './components/RollingNumber.tsx'
 import { EmissionChart, WarmingChart } from './components/WarmingChart.tsx'
 import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
 import { loadExampleCity, loadLiveCity } from './data/cities.ts'
-import { DAMAGED_ABOVE, MONEY_PHOTOS, type Photo, pickTheme } from './data/themes.ts'
+import {
+  DAMAGED_ABOVE,
+  MONEY_PHOTOS,
+  nextTheme,
+  type Photo,
+  pickFossil,
+  pickTheme,
+  rememberTheme,
+  type Theme,
+} from './data/themes.ts'
 import type { CityRecord } from './model/cityClimate.ts'
 import { ageMessage, CLAIM, finaleSlides } from './model/messages.ts'
 import { moneyBackdrop } from './model/moneyStory.ts'
@@ -26,6 +36,28 @@ const START_PLAN: Plan = LEVELS[2].plan
 type HorizonChoice = '2050' | '2100' | 'alter'
 
 const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
+
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+/**
+ * Wechsel zwischen den Fragen: Die neue Frage federt von unten herein, die alte rutscht nach
+ * oben weg; zurück geht es andersherum (siehe ::view-transition im CSS).
+ * Ohne View Transitions oder mit „Bewegung reduzieren“ wechselt es einfach.
+ */
+function switchQuestion(dir: 1 | -1, update: () => void, after?: () => void) {
+  const run = () => {
+    flushSync(update)
+    after?.()
+  }
+  if (!('startViewTransition' in document) || calm()) {
+    run()
+    return
+  }
+  const root = document.documentElement
+  root.dataset.richtung = dir > 0 ? 'vor' : 'zurueck'
+  const t = document.startViewTransition(run)
+  t.finished.finally(() => delete root.dataset.richtung).catch(() => {})
+}
 
 const degrees = (v: number) => `${v.toFixed(1).replace('.', ',')}\u00a0°C`
 const count = (v: number) => (v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v).toString())
@@ -63,7 +95,15 @@ function Question({ index, title, lead, children, footer, wide }: QuestionProps)
 }
 
 export default function App() {
-  const [theme] = useState(() => pickTheme())
+  const [theme, setTheme] = useState(() => pickTheme())
+  /** Motive, die in diesem Besuch schon dran waren: „Nochmal von vorn“ nimmt erst die anderen. */
+  const seenThemes = useRef<Set<string>>(null)
+  /** Das Motiv für „Nochmal von vorn“, schon beim Schluss gezogen, damit sein Foto vorlädt. */
+  const [upcoming, setUpcoming] = useState<Theme | null>(null)
+  /** Das Foto von eben, das nach „Nochmal von vorn“ über dem neuen Motiv ausblendet. */
+  const [fading, setFading] = useState<Photo | null>(null)
+  /** Foto beim Zähler im Geld-Teil: Tagebau, Bohrinsel oder Raffinerie. */
+  const [fossil, setFossil] = useState(() => pickFossil())
   const [started, setStarted] = useState(false)
   const [step, setStep] = useState(0)
   const [selection, setSelection] = useState<CitySelection | null>(null)
@@ -84,32 +124,63 @@ export default function App() {
   const [finaleSlide, setFinaleSlide] = useState(0)
 
   function goTo(next: number) {
-    setEnded(false)
-    setMoneyOpen(false)
-    setStep(next)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    switchQuestion(
+      next >= step ? 1 : -1,
+      () => {
+        setEnded(false)
+        setMoneyOpen(false)
+        setStep(next)
+      },
+      () => window.scrollTo({ top: 0 }),
+    )
   }
 
   function openMoney() {
-    setMoneyStep(0)
-    setMoneyOpen(true)
-    window.scrollTo({ top: 0 })
+    switchQuestion(
+      1,
+      () => {
+        setMoneyStep(0)
+        setMoneyOpen(true)
+      },
+      () => window.scrollTo({ top: 0 }),
+    )
   }
 
   /** Zurück zur Erde-Seite, unten beim Knopf, von dem man gekommen ist. */
   function closeMoney() {
-    flushSync(() => setMoneyOpen(false))
-    window.scrollTo({ top: document.documentElement.scrollHeight })
+    switchQuestion(
+      -1,
+      () => setMoneyOpen(false),
+      () => window.scrollTo({ top: document.documentElement.scrollHeight }),
+    )
+  }
+
+  function seen() {
+    seenThemes.current ??= new Set([theme.id])
+    return seenThemes.current
   }
 
   function finish() {
     setEnded(true)
     setFinaleSlide(0)
+    setUpcoming((u) => u ?? nextTheme(theme, seen()))
     window.scrollTo({ top: 0 })
   }
 
-  /** Alles zurück auf Anfang, für die nächste Person. Das Motiv bleibt für den Besuch gleich. */
+  /**
+   * Alles zurück auf Anfang, für die nächste Person, mit einem neuen Motiv.
+   * Das bisherige Foto blendet dabei weich über dem neuen aus.
+   */
   function restart() {
+    const next = upcoming ?? nextTheme(theme, seen())
+    seen().add(next.id)
+    rememberTheme(next)
+    setFading(shownPhoto)
+    window.setTimeout(() => setFading(null), 1600)
+    setTheme(next)
+    setUpcoming(null)
+    setFossil((f) => pickFossil(Math.random, f))
+    setFinaleSlide(0)
     setEnded(false)
     setStarted(false)
     setMoneyOpen(false)
@@ -142,8 +213,11 @@ export default function App() {
         setCity(rec)
         if (advanceAfterLoad.current) {
           advanceAfterLoad.current = false
-          setStep((s) => (s === 0 ? 1 : s))
-          window.scrollTo({ top: 0, behavior: 'smooth' })
+          switchQuestion(
+            1,
+            () => setStep((s) => (s === 0 ? 1 : s)),
+            () => window.scrollTo({ top: 0 }),
+          )
         }
       })
       .catch((e: unknown) => {
@@ -208,11 +282,20 @@ export default function App() {
 
   /** Welches Foto hinter der App steht. Wechsel blenden weich über. */
   let shownPhoto: Photo = theme.photo
-  if (showMoney) shownPhoto = moneyBackdrop(moneyStep, theme)
+  if (showMoney) shownPhoto = moneyBackdrop(moneyStep, theme, fossil)
   else if (showEnd) shownPhoto = damaged && finaleSlide === afterSlide ? theme.damaged : theme.photo
   else if (damaged) shownPhoto = theme.damaged
-  /** Gegenbild schon beim Start laden, die Geld-Fotos ab Frage 3, damit sie beim Umschalten sofort da sind. */
-  const preloadPhotos: Photo[] = !started ? [] : [theme.damaged, ...(step >= 2 ? Object.values(MONEY_PHOTOS) : [])]
+  /**
+   * Gegenbild schon beim Start laden, die Geld-Fotos ab Frage 3, das nächste Motiv im Schluss,
+   * damit alles beim Umschalten sofort da ist.
+   */
+  const preloadPhotos: Photo[] = !started
+    ? []
+    : [
+        theme.damaged,
+        ...(step >= 2 ? [fossil, MONEY_PHOTOS.raffinerie, MONEY_PHOTOS.duerre] : []),
+        ...(showEnd && upcoming ? [upcoming.photo] : []),
+      ]
 
   const next = (label: string, disabled = false) => (
     <PressButton className="next" disabled={disabled} onPress={() => goTo(step + 1)}>
@@ -229,9 +312,10 @@ export default function App() {
     <div
       className="app"
       data-screen={screen}
+      data-step={step}
       style={{ '--motiv': theme.accent } as CSSProperties}
     >
-      <Backdrop theme={theme} shown={shownPhoto} preload={preloadPhotos} />
+      <Backdrop theme={theme} shown={shownPhoto} preload={preloadPhotos} fading={fading} />
 
       <header className="topbar">
         <button
@@ -315,7 +399,14 @@ export default function App() {
       )}
 
       {showMoney && (
-        <MoneyStory theme={theme} cityName={cityName} onStep={setMoneyStep} onBack={closeMoney} onDone={() => goTo(3)} />
+        <MoneyStory
+          theme={theme}
+          fossil={fossil}
+          cityName={cityName}
+          onStep={setMoneyStep}
+          onBack={closeMoney}
+          onDone={() => goTo(3)}
+        />
       )}
 
       {started && step === 2 && !moneyOpen && chosen && levelId && endWarming && (
@@ -408,7 +499,10 @@ export default function App() {
               wird, entscheidet sich jetzt.
             </p>
             <p className={`rc-mine path-${levelId}`}>
-              Mit deinem Weg „{chosenName}“: <strong>{count(cityView.future.best.hotDays)}</strong>
+              Mit deinem Weg „{chosenName}“:{' '}
+              <strong>
+                <RollingNumber value={cityView.future.best.hotDays} format={count} />
+              </strong>
             </p>
           </section>
 

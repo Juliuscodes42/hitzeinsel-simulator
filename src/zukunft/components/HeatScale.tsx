@@ -47,6 +47,11 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
     widths: {},
   })
   const [fontsLoaded, setFontsLoaded] = useState(0)
+  /**
+   * Beschriftungen, die schon an ihrem Platz standen. Nur sie gleiten zu einer neuen Stelle;
+   * neue erscheinen gleich am richtigen Platz, statt hereinzurutschen.
+   */
+  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set())
 
   const { max, step } = scaleSteps(Math.max(past, present, ...paths.map((p) => p.value)))
   const share = (v: number) => Math.min(Math.max(v, 0), max) / max
@@ -55,6 +60,7 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
 
   // Erst die anderen Wege von links nach rechts, dann „Dein Weg“: Er ist ohnehin am größten Punkt zu erkennen
   // und darf deshalb auch eine Zeile tiefer stehen, mittig unter seinem Punkt.
+  const chosen = paths.find((p) => p.id === chosenId)
   const ordered = [...paths].sort((a, b) => (a.id === chosenId ? 1 : b.id === chosenId ? -1 : a.value - b.value))
   const labels: Label[] = [
     { key: 'past', side: 'above', value: past, className: 'hs-old', content: label('früher', past) },
@@ -69,7 +75,8 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
     ...ordered
       .filter((p) => !compact || p.id === chosenId)
       .map<Label>((p) => ({
-        key: p.id,
+        // „Dein Weg“ behält seinen Schlüssel, so gleitet die Beschriftung beim Umschalten mit dem Punkt mit.
+        key: p.id === chosenId ? 'me' : p.id,
         side: 'below',
         value: p.value,
         className: `path-${p.id}${p.id === chosenId ? ' hs-me' : ''}`,
@@ -99,6 +106,14 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
         : { total, widths },
     )
   }, [signature, width, fontsLoaded])
+
+  // Mit Absicht erst nach dem Zeichnen: Eine neue Beschriftung soll einmal ohne Gleiten an ihrem Platz
+  // stehen, erst danach bekommt sie „is-settled“ und gleitet bei späteren Wechseln.
+  useEffect(() => {
+    const keys = measured.total > 0 ? Object.keys(measured.widths) : []
+    // oxlint-disable-next-line react/set-state-in-effect
+    setSettled((prev) => (keys.length === prev.size && keys.every((k) => prev.has(k)) ? prev : new Set(keys)))
+  }, [measured])
 
   // Die Schrift kommt manchmal erst nach dem ersten Zeichnen; dann noch einmal messen.
   useEffect(() => {
@@ -142,12 +157,11 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
           {[
             { key: 'past', value: past, className: 'hs-old' },
             { key: 'present', value: present, className: 'hs-now' },
-            ...[...paths]
-              .sort((a, b) => (a.id === chosenId ? 1 : b.id === chosenId ? -1 : 0))
-              .map((p) => ({ key: p.id, value: p.value, className: `path-${p.id}${p.id === chosenId ? ' hs-me' : ''}` })),
+            ...paths.map((p) => ({ key: p.id, value: p.value, className: `path-${p.id}` })),
           ].map((d) => (
             <span key={d.key} className={`hs-dot ${d.className}`} style={{ left: percent(d.value) }} />
           ))}
+          {chosen && <span className={`hs-pin path-${chosen.id}`} style={{ left: percent(chosen.value) }} />}
         </div>
         {labels.map((l) => {
           const place = places.get(l.key) ?? { left: 0, row: 0 }
@@ -160,7 +174,7 @@ export function HeatScale({ past, present, paths, chosenId, open }: Props) {
                 if (el) nodes.current.set(l.key, el)
                 else nodes.current.delete(l.key)
               }}
-              className={`hs-label hs-${l.side} ${l.className}`}
+              className={`hs-label hs-${l.side} ${l.className}${settled.has(l.key) ? ' is-settled' : ''}`}
               style={
                 {
                   left: known ? `${place.left}px` : percent(l.value),

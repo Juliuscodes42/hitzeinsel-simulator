@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CUSTOM, milestones, PATHS } from '../model/paths.ts'
 import { type Plan, REMOVAL_LEVELS, type RemovalLevel, SECTORS, type SectorId } from '../model/sectors.ts'
 import type { WorldResult } from '../model/scenario.ts'
+import { RollingNumber } from './RollingNumber.tsx'
 
 const TARGET_CHOICES = [2035, 2040, 2045, 2050, 2060, 2070, 2080, 2100] as const
 
@@ -53,6 +54,11 @@ function Milestones({ plan }: { plan: Plan }) {
  */
 export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Props) {
   const [openId, setOpenId] = useState<string | null>(levelId)
+  /** Die gerade gewählte Karte hüpft kurz. */
+  const [hop, setHop] = useState<string | null>(null)
+  /** Die Temperatur rollt vom vorher gewählten Weg aus zum neuen Wert. */
+  const [rollFrom, setRollFrom] = useState<number | null>(null)
+  const endOf = (id: string) => results[id].warming[results[id].warming.length - 1].best
   const setTarget = (id: SectorId, value: string) =>
     onCustom({ ...custom, targets: { ...custom.targets, [id]: value === 'nie' ? null : Number(value) } })
 
@@ -64,7 +70,13 @@ export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Pro
         const r = results[p.id]
         const end = r.warming[r.warming.length - 1]
         return (
-          <div key={p.id} className={`path path-${p.id}`} data-open={open} data-chosen={chosen}>
+          <div
+            key={p.id}
+            className={`path path-${p.id}`}
+            data-open={open}
+            data-chosen={chosen}
+            data-hop={hop === p.id || undefined}
+          >
             <button
               type="button"
               aria-expanded={open}
@@ -74,6 +86,8 @@ export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Pro
                   setOpenId(null)
                 } else {
                   setOpenId(p.id)
+                  setRollFrom(levelId && levelId !== p.id ? endOf(levelId) : null)
+                  setHop(p.id)
                   onLevel(p.id)
                 }
               }}
@@ -94,7 +108,7 @@ export function WorldPicker({ levelId, onLevel, results, custom, onCustom }: Pro
                     {r.neutralYear ? 'klimaneutral' : 'klimaneutral bis 2100'}
                   </span>
                   <span>
-                    <strong>{degrees(end.best)}</strong>
+                    <RollingNumber value={end.best} from={rollFrom} format={degrees} className="path-temp" />
                     wärmer im Jahr 2100
                   </span>
                 </div>

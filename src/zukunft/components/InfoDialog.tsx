@@ -83,9 +83,9 @@ export function InfoButton({ theme }: { theme: Theme }) {
           </ul>
           <h3>Fotos</h3>
           <p className="sources-note">
-            Bei jedem Besuch zeigt die App ein anderes Motiv. Wird die Erde auf deinem Weg mehr als 2 °C wärmer, wechselt
-            das Foto zum Gegenbild. Bei „Kann sich die Welt das leisten?“ zeigen drei Fotos, was Kohle, Öl und Gas
-            anrichten.
+            Bei jedem Besuch und nach „Nochmal von vorn“ zeigt die App ein anderes Motiv. Wird die Erde auf deinem Weg
+            mehr als 2 °C wärmer, wechselt das Foto zum Gegenbild. Bei „Kann sich die Welt das leisten?“ zeigen Fotos,
+            was Kohle, Öl und Gas anrichten; das erste wechselt ebenfalls.
           </p>
           <ul className="sources">
             {[theme.photo, theme.damaged, ...Object.values(MONEY_PHOTOS)].map((p) => (

@@ -154,6 +154,7 @@ describe('Fotos hinter den Schritten', () => {
   it('zeigt bei Kohle, Öl, Gas und Schäden die Negativbilder', () => {
     const theme = THEMES[0]
     expect(moneyBackdrop(0, theme)).toBe(MONEY_PHOTOS.kohle)
+    expect(moneyBackdrop(0, theme, MONEY_PHOTOS.gasfackel)).toBe(MONEY_PHOTOS.gasfackel)
     expect(moneyBackdrop(1, theme)).toBe(theme.photo)
     expect(moneyBackdrop(2, theme)).toBe(MONEY_PHOTOS.raffinerie)
     expect(moneyBackdrop(4, theme)).toBe(MONEY_PHOTOS.duerre)

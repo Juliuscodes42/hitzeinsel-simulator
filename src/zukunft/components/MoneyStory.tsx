@@ -1,15 +1,12 @@
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Theme } from '../data/themes.ts'
+import { photoSources, photoThumb, type Photo, type Theme } from '../data/themes.ts'
 import {
   ANGLE_CLEAN,
   ANGLE_FOSSIL,
   CHART_STATES,
   type ChartState,
   compactDollars,
-  detent,
   dollars,
-  DRAG_PER_STEP,
-  lock,
   minutes,
   moneyBackdrop,
   PIECE_CENTER,
@@ -25,9 +22,9 @@ import {
   STEP_COUNT,
   stepSpring,
   TICK_SECONDS,
-  wheel,
 } from '../model/moneyStory.ts'
 import { PressButton } from './PressButton.tsx'
+import { attachStepInput } from './stepInput.ts'
 
 /** Ab hier zählt der Zähler: seit die Seite geladen wurde. */
 const OPENED = Date.now()
@@ -42,6 +39,12 @@ const RIPPLE: readonly (string | null)[] = [null, '#7cc98a', '#ff9166', '#b5e8c0
 const ORANGE = [255, 145, 102]
 const GREEN = [181, 232, 192]
 const mix = (t: number) => `rgb(${ORANGE.map((v, i) => Math.round(v + (GREEN[i] - v) * t)).join(' ')})`
+
+/** Das ganze Foto quer, für die Foto-Ansicht im Hochformat (dort zeigt der Hintergrund nur einen Ausschnitt). */
+function wideSources(photo: Photo) {
+  const { src, srcSet } = photoSources(photo)
+  return { src, srcSet, sizes: '100vw' }
+}
 
 const CLOCK_R = 150
 const CLOCK_CIRC = 2 * Math.PI * CLOCK_R
@@ -207,6 +210,8 @@ interface Card {
 
 interface Props {
   theme: Theme
+  /** Foto beim Zähler (wechselt von Besuch zu Besuch). */
+  fossil: Photo
   cityName: string
   /** Meldet den aktuellen Schritt, damit das Foto dahinter wechseln kann. */
   onStep: (step: number) => void
@@ -219,8 +224,13 @@ interface Props {
  * Seite, sondern von Satz zu Satz: Der Satz gibt beim Ziehen etwas nach, dann rastet der nächste
  * ein, und das Ringdiagramm federt in seine neue Form. Überspringen geht nur mit dem Knopf unten.
  */
-export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
+export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: Props) {
   const [cur, setCur] = useState(0)
+  /** Foto-Ansicht: Die Karte fällt weg, das Negativbild steht frei. */
+  const [peek, setPeek] = useState(false)
+  const peekOpen = useRef(false)
+  const chip = useRef<HTMLButtonElement>(null)
+  const peekBack = useRef<HTMLButtonElement>(null)
   const [cards, setCards] = useState<Card[]>([{ id: 0, step: 0, dir: 1, leaving: false }])
   const root = useRef<HTMLElement>(null)
   const chart = useRef<SVGSVGElement>(null)
@@ -230,6 +240,13 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
   const engine = useRef<{ go: (dir: -1 | 1) => void; refresh: () => void } | null>(null)
 
   useEffect(() => onStep(cur), [cur, onStep])
+
+  /** Beim Öffnen der Foto-Ansicht auf „Zurück zum Text“, beim Schließen wieder auf den Foto-Knopf. */
+  useEffect(() => {
+    if (peekOpen.current === peek) return
+    peekOpen.current = peek
+    ;(peek ? peekBack.current : chip.current)?.focus({ preventScroll: true })
+  }, [peek])
 
   useEffect(() => {
     const host = root.current
@@ -271,14 +288,11 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
     const money = spring(0, 55, true)
     const pullS = spring(0, 420, true)
     const springs = [...Object.values(V), money, pullS]
-    const d = detent()
     let step = 0
     let cardId = 0
     let raf = 0
     let last = 0
     let pull = 0
-    let idle = 0
-    let drag: { id: number; y0: number; y: number; t: number; v: number } | null = null
 
     const set = (node: Element, attr: string, value: string | number) => node.setAttribute(attr, String(value))
 
@@ -323,7 +337,7 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
         } else if (stepSpring(s, dt)) moving = true
       }
       draw()
-      raf = moving || drag ? requestAnimationFrame(frame) : 0
+      raf = moving ? requestAnimationFrame(frame) : 0
     }
     const wake = () => {
       if (raf) return
@@ -345,11 +359,6 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
       pullS.target = rubberBand(amount, dir)
       aim(dir, amount)
     }
-    const release = () => {
-      d.raw = 0
-      setPull(0, 0)
-    }
-
     function shake() {
       const s = skip.current
       if (!s) return
@@ -397,80 +406,6 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
       if (coarse() && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8)
     }
 
-    /** Tasten und Knopf: kurz anziehen, dann einrasten. */
-    function go(dir: -1 | 1) {
-      const now = performance.now()
-      if (now < d.lockUntil) return
-      lock(d, now, 380)
-      setPull(0.85, dir)
-      window.setTimeout(() => commit(dir), reduce ? 0 : 110)
-    }
-
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || (e.target as Element | null)?.closest?.('dialog')) return
-      e.preventDefault()
-      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1)
-      const r = wheel(d, delta, performance.now())
-      if (r.commit) commit(r.commit)
-      else if (r.dir) setPull(r.pull, r.dir)
-      window.clearTimeout(idle)
-      idle = window.setTimeout(release, 420)
-    }
-
-    const onDown = (e: PointerEvent) => {
-      if (e.button !== 0 || (e.target as Element).closest('button, a, input, label, summary')) return
-      drag = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: performance.now(), v: 0 }
-      try {
-        el.setPointerCapture(e.pointerId)
-      } catch {
-        // Zeiger schon weg: Dann zieht es eben ohne Festhalten.
-      }
-    }
-    const onMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return
-      const now = performance.now()
-      drag.v = 0.7 * drag.v + 0.3 * ((drag.y - e.clientY) / Math.max(1, now - drag.t))
-      drag.y = e.clientY
-      drag.t = now
-      if (now < d.lockUntil) {
-        drag.y0 = e.clientY
-        return
-      }
-      const raw = drag.y0 - e.clientY
-      const amount = Math.abs(raw) / (window.innerHeight * DRAG_PER_STEP)
-      const dir = Math.sign(raw) as -1 | 0 | 1
-      if (amount >= 1 && dir) {
-        lock(d, now, 380)
-        commit(dir)
-        drag.y0 = e.clientY
-      } else setPull(amount, dir)
-    }
-    const onUp = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return
-      const raw = drag.y0 - drag.y
-      const flick = Math.abs(drag.v) > 0.45 && Math.abs(raw) > 28 && Math.sign(drag.v) === Math.sign(raw)
-      const now = performance.now()
-      drag = null
-      if (flick && now >= d.lockUntil) {
-        lock(d, now, 300)
-        commit(Math.sign(raw) as -1 | 1)
-      } else release()
-    }
-
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as Element | null
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-      if (t?.closest?.('dialog, input, textarea, select')) return
-      if (e.key === ' ' && t?.closest?.('button')) return
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
-        e.preventDefault()
-        go(1)
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
-        e.preventDefault()
-        go(-1)
-      }
-    }
-
     /**
      * Zähler: springt alle 10 Sekunden, jeweils auf volle 10 Sekunden seit dem Öffnen der Seite.
      * Betrag und angezeigte Zeit gehören immer zum selben Zeitpunkt, damit man nachrechnen kann.
@@ -503,15 +438,22 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
     if (pullRing.current) set(pullRing.current, 'stroke-dasharray', PULL_CIRC)
     aim()
     tick()
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('keydown', onKey)
-    el.addEventListener('pointerdown', onDown)
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerup', onUp)
-    el.addEventListener('pointercancel', onUp)
+    const input = attachStepInput(
+      el,
+      {
+        pull: setPull,
+        commit,
+        intercept: () => {
+          if (!peekOpen.current) return false
+          setPeek(false)
+          return true
+        },
+      },
+      reduce,
+    )
     el.querySelector<HTMLElement>('.ms-stage')?.focus({ preventScroll: true })
     engine.current = {
-      go,
+      go: input.go,
       refresh: () => {
         draw()
         elapsed()
@@ -522,13 +464,7 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
       engine.current = null
       cancelAnimationFrame(raf)
       window.clearTimeout(ticker)
-      window.clearTimeout(idle)
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('keydown', onKey)
-      el.removeEventListener('pointerdown', onDown)
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerup', onUp)
-      el.removeEventListener('pointercancel', onUp)
+      input.dispose()
     }
   }, [])
 
@@ -536,7 +472,10 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
   useLayoutEffect(() => engine.current?.refresh(), [cards])
 
   const center = CENTERS[cur]
-  const photo = moneyBackdrop(cur, theme)
+  const photo = moneyBackdrop(cur, theme, fossil)
+  /** Negativbild hinter diesem Schritt (nicht das Motiv selbst): Dann gibt es den Foto-Knopf. */
+  const negative = photo.file !== theme.photo.file
+  const portrait = peek && (window.matchMedia?.('(orientation: portrait)').matches ?? false)
   const [gx, gy] = polar(ANGLE_CLEAN / 2, R_MID)
   const [sx, sy] = polar(ANGLE_CLEAN + (360 - ANGLE_CLEAN) / 2, R_MID)
   const restFrom = ANGLE_CLEAN + ANGLE_FOSSIL
@@ -544,7 +483,7 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
   const [px, py] = PIECE_CENTER
 
   return (
-    <main className="ms" ref={root} data-step={cur}>
+    <main className={`ms${peek ? ' is-peeking' : ''}`} ref={root} data-step={cur}>
       <header className="ms-top">
         <p className="ms-kicker">Frage 3 von 4 · Kann sich die Welt das leisten?</p>
         <p className={`ms-mini${cur > 0 ? ' is-on' : ''}`} aria-hidden="true">
@@ -559,7 +498,21 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
         className="ms-stage glass"
         tabIndex={0}
         aria-label={`Kann sich die Welt das leisten? Schritt ${cur + 1} von ${STEP_COUNT}. Weiter mit Scrollen, Wischen oder den Pfeiltasten.`}
+        inert={peek}
       >
+        {negative && (
+          <button
+            key={photo.file}
+            ref={chip}
+            type="button"
+            className="ms-chip"
+            onClick={() => setPeek(true)}
+            aria-label={`Foto ansehen: ${photo.place}`}
+          >
+            <img src={photoThumb(photo)} alt="" />
+            <span aria-hidden="true">Foto ansehen</span>
+          </button>
+        )}
         <div className="ms-copy" aria-live="polite">
           {cards.map((c) => (
             <div
@@ -631,7 +584,7 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
         </div>
       </section>
 
-      <footer className="ms-foot">
+      <footer className="ms-foot" inert={peek}>
         <div className="ms-foot-start">
           <button type="button" className="back ms-back" onClick={onBack}>
             <span aria-hidden="true">←</span> <span className="ms-back-text">Zurück</span>
@@ -663,6 +616,28 @@ export function MoneyStory({ theme, cityName, onStep, onBack, onDone }: Props) {
         </span>
       </footer>
       <p className="ms-credit">Bild: {photo.place}</p>
+
+      <div
+        className="ms-peek"
+        inert={!peek}
+        onClick={(e) => {
+          if (!(e.target as Element).closest('.ms-peek-bar')) setPeek(false)
+        }}
+      >
+        {portrait && <img className="ms-peek-photo" alt="" {...wideSources(photo)} />}
+        <div className="ms-peek-bar" data-no-step role="group" aria-label="Foto">
+          <p className="ms-peek-text">
+            <b>{photo.place}</b>
+            <span>{photo.about ?? 'So kann es aussehen, wenn die Erde wärmer wird.'}</span>
+            <small>
+              Foto: {photo.author} · {photo.license}
+            </small>
+          </p>
+          <button ref={peekBack} type="button" className="ms-peek-back" onClick={() => setPeek(false)}>
+            Zurück zum Text
+          </button>
+        </div>
+      </div>
     </main>
   )
 }

@@ -6,6 +6,8 @@ interface Props {
   shown: Photo
   /** Diese Fotos schon laden, damit sie beim Umschalten sofort da sind. */
   preload: readonly Photo[]
+  /** Foto von eben, das nach einem Motivwechsel obenauf liegt und ausblendet. */
+  fading?: Photo | null
 }
 
 function Layer({ photo, className }: { photo: Photo; className: string }) {
@@ -30,7 +32,7 @@ function Layer({ photo, className }: { photo: Photo; className: string }) {
  * Unten liegt immer das Motiv. Andere Fotos liegen darüber und werden weich ein- und
  * ausgeblendet. Ihre Reihenfolge bleibt fest, damit beim Wechsel nichts springt.
  */
-export function Backdrop({ theme, shown, preload }: Props) {
+export function Backdrop({ theme, shown, preload, fading }: Props) {
   const layers = new Map<string, Photo>()
   for (const p of [...preload, shown]) if (p.file !== theme.photo.file && !layers.has(p.file)) layers.set(p.file, p)
   return (
@@ -43,6 +45,7 @@ export function Backdrop({ theme, shown, preload }: Props) {
           className={`backdrop-photo backdrop-extra${p.file === shown.file ? ' is-on' : ''}`}
         />
       ))}
+      {fading && <Layer key={`weg-${fading.file}`} photo={fading} className="backdrop-photo backdrop-fading" />}
       <div className="backdrop-shade" />
     </div>
   )
