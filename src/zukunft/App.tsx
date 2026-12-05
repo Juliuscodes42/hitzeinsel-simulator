@@ -4,13 +4,13 @@ import { Backdrop } from './components/Backdrop.tsx'
 import { CityPicker, type CitySelection } from './components/CityPicker.tsx'
 import { Finale } from './components/Finale.tsx'
 import { CitySeasons, SeasonCards } from './components/CitySeasons.tsx'
+import { type EarthPath, EarthStory } from './components/EarthStory.tsx'
 import { HeatScale } from './components/HeatScale.tsx'
 import { InfoButton } from './components/InfoDialog.tsx'
 import { MoneyStory } from './components/MoneyStory.tsx'
 import { PressButton } from './components/PressButton.tsx'
 import { RollingNumber } from './components/RollingNumber.tsx'
-import { EmissionChart, WarmingChart } from './components/WarmingChart.tsx'
-import { PathSwitch, WorldPicker } from './components/WorldPicker.tsx'
+import { WorldPicker } from './components/WorldPicker.tsx'
 import { loadExampleCity, loadLiveCity } from './data/cities.ts'
 import {
   DAMAGED_ABOVE,
@@ -23,6 +23,7 @@ import {
   type Theme,
 } from './data/themes.ts'
 import type { CityRecord } from './model/cityClimate.ts'
+import { EARTH_LAST } from './model/earthStory.ts'
 import { ageMessage, CLAIM, finaleSlides } from './model/messages.ts'
 import { moneyBackdrop } from './model/moneyStory.ts'
 import { CUSTOM, PATHS, pathName } from './model/paths.ts'
@@ -102,7 +103,7 @@ export default function App() {
   const [upcoming, setUpcoming] = useState<Theme | null>(null)
   /** Das Foto von eben, das nach „Nochmal von vorn“ über dem neuen Motiv ausblendet. */
   const [fading, setFading] = useState<Photo | null>(null)
-  /** Foto beim Zähler im Geld-Teil: Tagebau, Bohrinsel oder Raffinerie. */
+  /** Foto beim Zähler im Geld-Teil: eine der beiden Raffinerien, beim Neustart die andere. */
   const [fossil, setFossil] = useState(() => pickFossil())
   const [started, setStarted] = useState(false)
   const [step, setStep] = useState(0)
@@ -120,6 +121,12 @@ export default function App() {
   /** „Kann sich die Welt das leisten?“ ist geöffnet (gehört zu Frage 3), und welcher Schritt davon. */
   const [moneyOpen, setMoneyOpen] = useState(false)
   const [moneyStep, setMoneyStep] = useState(0)
+  /**
+   * Wo die Erde-Geschichte bzw. der Geld-Teil beginnt. `settle`: Man ist mit Schwung hineingescrollt,
+   * dann hält die Raste kurz still, damit der Rest des Schwungs nicht gleich weiterblättert.
+   */
+  const [earthEntry, setEarthEntry] = useState({ at: 0, settle: false })
+  const [moneySettle, setMoneySettle] = useState(false)
   /** Welcher Satz im Schluss gerade zu sehen ist. */
   const [finaleSlide, setFinaleSlide] = useState(0)
 
@@ -129,30 +136,32 @@ export default function App() {
       () => {
         setEnded(false)
         setMoneyOpen(false)
+        setEarthEntry({ at: 0, settle: false })
         setStep(next)
       },
       () => window.scrollTo({ top: 0 }),
     )
   }
 
-  function openMoney() {
+  /** Weiter in den Geld-Teil, per Knopf oder einfach am Ende der Erde-Geschichte weitergescrollt. */
+  function openMoney(byScroll = false) {
     switchQuestion(
       1,
       () => {
         setMoneyStep(0)
+        setMoneySettle(byScroll)
         setMoneyOpen(true)
       },
       () => window.scrollTo({ top: 0 }),
     )
   }
 
-  /** Zurück zur Erde-Seite, unten beim Knopf, von dem man gekommen ist. */
-  function closeMoney() {
-    switchQuestion(
-      -1,
-      () => setMoneyOpen(false),
-      () => window.scrollTo({ top: document.documentElement.scrollHeight }),
-    )
+  /** Zurück zur Erde-Geschichte, auf ihren letzten Schritt, von dem man gekommen ist. */
+  function closeMoney(byScroll = false) {
+    switchQuestion(-1, () => {
+      setEarthEntry({ at: EARTH_LAST, settle: byScroll })
+      setMoneyOpen(false)
+    })
   }
 
   function seen() {
@@ -265,7 +274,29 @@ export default function App() {
   const showResult = started && !ended && step === 3 && chosen && levelId
   const showEnd = started && ended && cityView !== null
   const showMoney = started && !ended && step === 2 && moneyOpen && chosen !== null
-  const screen = !started ? 'start' : showEnd ? 'end' : showResult ? 'result' : showMoney ? 'money' : 'question'
+  const showEarth = started && !ended && step === 2 && !moneyOpen && chosen !== null && levelId !== null
+  const screen = !started
+    ? 'start'
+    : showEnd
+      ? 'end'
+      : showResult
+        ? 'result'
+        : showMoney
+          ? 'money'
+          : showEarth
+            ? 'earth'
+            : 'question'
+
+  /** Wege für die Erde-Geschichte: die vier Stufen, dazu der eigene, wenn er gewählt ist. */
+  const earthPaths = useMemo<EarthPath[]>(
+    () =>
+      PATHS.filter((p) => p.id !== CUSTOM || p.id === levelId).map((p) => ({
+        id: p.id,
+        name: p.name,
+        result: results[p.id],
+      })),
+    [levelId, results],
+  )
 
   const slides = cityView
     ? finaleSlides({
@@ -293,7 +324,7 @@ export default function App() {
     ? []
     : [
         theme.damaged,
-        ...(step >= 2 ? [fossil, MONEY_PHOTOS.raffinerie, MONEY_PHOTOS.duerre] : []),
+        ...(step >= 2 ? [fossil, MONEY_PHOTOS.gasfackel, MONEY_PHOTOS.duerre] : []),
         ...(showEnd && upcoming ? [upcoming.photo] : []),
       ]
 
@@ -403,85 +434,24 @@ export default function App() {
           theme={theme}
           fossil={fossil}
           cityName={cityName}
+          settle={moneySettle}
           onStep={setMoneyStep}
           onBack={closeMoney}
           onDone={() => goTo(3)}
         />
       )}
 
-      {started && step === 2 && !moneyOpen && chosen && levelId && endWarming && (
-        <main className="stage">
-          <Question
-            index={2}
-            wide
-            title="Was passiert mit der Erde?"
-            lead={
-              <>
-                Bei „{chosenName}“ wird die Erde bis 2100 um <strong>{degrees(endWarming.best)}</strong> wärmer als vor
-                der Industrialisierung. Heute sind es schon {degrees(1.36)}.
-              </>
-            }
-            footer={
-              <>
-                {back}
-                <PressButton className="next" onPress={openMoney}>
-                  Kann sich die Welt das leisten? <span className="next-arrow" aria-hidden="true">→</span>
-                </PressButton>
-              </>
-            }
-          >
-            <div className="facts">
-              <div className="fact">
-                <span className="fact-value">{chosen.neutralYear ?? 'nie'}</span>
-                <span className="fact-label">klimaneutral (alle Treibhausgase)</span>
-              </div>
-              <div className="fact">
-                <span className="fact-value">{degrees(chosen.peak)}</span>
-                <span className="fact-label">höchste Erwärmung bis 2100</span>
-              </div>
-              <div className="fact">
-                <span className="fact-value">{degrees(endWarming.best)}</span>
-                <span className="fact-label">
-                  im Jahr 2100, wahrscheinlich {degrees(endWarming.low)} bis {degrees(endWarming.high)}
-                </span>
-              </div>
-            </div>
-
-            <WarmingChart chosen={chosen} chosenName={chosenName} reference={LEVEL_RESULTS.weiter} />
-
-            <div className="explain">
-              <h2>So liest du die Grafik</h2>
-              <ul>
-                <li>
-                  <span className="key key-measured" aria-hidden="true" /> <strong>Grau</strong> ist gemessen: die
-                  Temperatur der ganzen Erde seit 1850. Die dünne Linie zeigt jedes einzelne Jahr, die dicke das Mittel
-                  über elf Jahre.
-                </li>
-                <li>
-                  <span className="key key-chosen" aria-hidden="true" /> <strong>Orange</strong> ist berechnet: dein Weg
-                  ab heute. Die helle Fläche zeigt, wie weit es wahrscheinlich nach oben oder unten gehen kann.
-                </li>
-                <li>
-                  <span className="key key-reference" aria-hidden="true" /> <strong>Gestrichelt</strong> ist „Weiter wie
-                  bisher“, zum Vergleich.
-                </li>
-                <li>
-                  Die Linien bei <strong>1,5 °C</strong> und <strong>2 °C</strong> sind die Grenzen, auf die sich fast
-                  alle Länder 2015 in Paris geeinigt haben.
-                </li>
-                <li>
-                  <strong>Überraschung:</strong> Bei schnellem Klimaschutz wird es in den ersten Jahren kurz etwas
-                  wärmer als bei „weiter wie bisher“. Kohle- und Ölverbrennung erzeugen nämlich auch Dunst, der die Erde
-                  etwas kühlt. Fällt er weg, zeigt sich die Erwärmung, die er versteckt hat. Danach bremst der
-                  Klimaschutz die Erwärmung deutlich.
-                </li>
-              </ul>
-            </div>
-
-            <EmissionChart chosen={chosen} chosenName={chosenName} reference={LEVEL_RESULTS.weiter} />
-            <PathSwitch levelId={levelId} onLevel={setLevelId} />
-          </Question>
-        </main>
+      {showEarth && levelId && (
+        <EarthStory
+          key={`${earthEntry.at}-${levelId}`}
+          paths={earthPaths}
+          chosenId={levelId}
+          photo={shownPhoto}
+          startAt={earthEntry.at}
+          settle={earthEntry.settle}
+          onBack={() => goTo(1)}
+          onDone={openMoney}
+        />
       )}
 
       {showResult && cityView && (

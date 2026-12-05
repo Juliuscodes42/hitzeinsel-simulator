@@ -25,10 +25,13 @@ const PREV_KEYS = new Set(['ArrowUp', 'PageUp'])
  * Scrollen, Wischen und Pfeiltasten gehen von Schritt zu Schritt statt über die Seite.
  * Bewegung sammelt sich, bis sie für einen Schritt reicht; dann rastet es ein und hält kurz still.
  * So überspringt auch ein kräftiger Schwung auf dem Touchpad nur einen Schritt.
- * Gemeinsam für den Geld-Teil und den Schluss.
+ * Gemeinsam für Erde, Geld-Teil und Schluss.
+ * `startLocked`: so lange (ms) erst einmal stillhalten, z. B. wenn man gerade mit Schwung
+ * aus der Erde in den Geld-Teil gescrollt ist; sonst blättert der Rest des Schwungs gleich weiter.
  */
-export function attachStepInput(el: HTMLElement, h: StepHandlers, reduce: boolean): StepInput {
+export function attachStepInput(el: HTMLElement, h: StepHandlers, reduce: boolean, startLocked = 0): StepInput {
   const d = detent()
+  if (startLocked > 0) lock(d, performance.now(), startLocked)
   let idle = 0
   let drag: { id: number; y0: number; y: number; t: number; v: number } | null = null
 

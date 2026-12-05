@@ -321,7 +321,8 @@ select {
   view-transition-name: frage-2;
 }
 
-.app[data-screen='question'][data-step='2'] .stage {
+.app[data-screen='question'][data-step='2'] .stage,
+.app[data-screen='earth'] .ms {
   view-transition-name: frage-3;
 }
 
@@ -419,6 +420,8 @@ select {
   flex-direction: column;
   justify-content: flex-end;
   padding: 0 0.75rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  /* Die Karte startet unterhalb des Bildschirms; dort soll kein Scrollbalken entstehen. */
+  overflow: clip;
 }
 
 .start-place {
@@ -430,6 +433,7 @@ select {
   font-size: 0.75rem;
   opacity: 0.85;
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+  animation: start-fade 0.8s ease 0.6s backwards;
 }
 
 .start-card {
@@ -437,6 +441,20 @@ select {
   gap: 0.6rem;
   padding: 1.3rem 1.15rem 1.05rem;
   max-width: 38rem;
+  /* Beim Laden und nach „Nochmal von vorn“ federt die Karte einmal von unten herein. */
+  animation: start-up 1.1s var(--spring) 0.25s backwards;
+}
+
+@keyframes start-up {
+  from {
+    transform: translateY(calc(100% + 2rem));
+  }
+}
+
+@keyframes start-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .start-card h1 {
@@ -1231,7 +1249,8 @@ select {
 /* ---------- Kann sich die Welt das leisten? ---------- */
 
 /* Eine feste Bildschirmseite: Gescrollt wird nicht die Seite, sondern von Satz zu Satz. */
-.app[data-screen='money'] {
+.app[data-screen='money'],
+.app[data-screen='earth'] {
   height: 100svh;
   min-height: 0;
   overflow: hidden;
@@ -1859,6 +1878,328 @@ select {
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
 }
 
+/* ---------- Was passiert mit der Erde? (Schritt-Geschichte) ----------
+   Dieselbe Bühne, Raste und Fußleiste wie der Geld-Teil (.ms). Statt des Rings eine Kurve,
+   die sich Schritt für Schritt aufbaut: Messung, Grenzen, dein Weg, die anderen, klimaneutral. */
+.es .ms-stage {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.es .ms-card {
+  transition:
+    transform 0.18s ease-out,
+    opacity 0.18s ease-out;
+}
+
+.es-num-mid {
+  font-size: clamp(2rem, 4.4vw, 3.9rem);
+  white-space: normal;
+}
+
+.es-kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Die Wege-Klassen geben nur die Farbe; Rahmen und Fläche der Wege-Karten gehören nicht hierher. */
+.es-kick,
+.es-others li {
+  background: none;
+  border: 0;
+}
+
+.es-kick::before,
+.es-others li::before {
+  content: '';
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--pfad);
+}
+
+.es-others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  color: var(--ms-soft);
+}
+
+.es-others li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.es-others b {
+  font-family: var(--serif);
+  color: #fff;
+}
+
+.es-fig {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.es-fig svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.es-g {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.es-g.is-on {
+  opacity: 1;
+}
+
+.es-draw .es-ln {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.es-draw.is-on .es-ln {
+  stroke-dashoffset: 0;
+}
+
+.es-grid {
+  stroke: rgb(255 255 255 / 0.12);
+}
+
+.es-axis {
+  font: 700 11px var(--sans);
+  fill: rgb(255 255 255 / 0.72);
+}
+
+.es-zone-hot {
+  fill: rgb(224 72 45 / 0.18);
+}
+
+.es-zone-warm {
+  fill: rgb(236 138 44 / 0.18);
+}
+
+.es-limit {
+  stroke-dasharray: 5 4;
+}
+
+.es-limit-15 {
+  stroke: #ffc58a;
+  fill: #ffd3a8;
+}
+
+.es-limit-2 {
+  stroke: #ff8d72;
+  fill: #ffb3a1;
+}
+
+.es-limit-label {
+  font: 800 11px var(--sans);
+  stroke: none;
+}
+
+.es-measured {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.45);
+  stroke-width: 1;
+}
+
+.es-smooth {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.es-line {
+  fill: none;
+  stroke: var(--pfad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.es-line-mine {
+  stroke-width: 3.6;
+}
+
+.es-band {
+  fill: var(--pfad);
+  opacity: 0.3;
+}
+
+.es-end {
+  fill: var(--pfad);
+  stroke: #0e1210;
+  stroke-width: 2;
+}
+
+.es-tag {
+  transition: transform 0.9s var(--spring);
+}
+
+.es-tag-value {
+  font: 900 12.5px var(--sans);
+  fill: var(--pfad);
+}
+
+.es-tag-value.is-mine {
+  font-size: 14px;
+}
+
+.es-tag-name {
+  font: 700 10.5px var(--sans);
+  fill: rgb(255 255 255 / 0.78);
+}
+
+.es-today {
+  fill: #fff;
+}
+
+.es-today-label {
+  font: 900 11px var(--sans);
+  fill: #fff;
+}
+
+.es-rows-title {
+  font: 800 13px var(--sans);
+  fill: #fff;
+}
+
+.es-row-name {
+  font: 700 12px var(--sans);
+  fill: rgb(255 255 255 / 0.85);
+}
+
+.es-row.is-mine .es-row-name {
+  font-weight: 900;
+  fill: #fff;
+}
+
+.es-row-bar {
+  fill: none;
+  stroke: var(--pfad);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.es-row.is-mine .es-row-bar {
+  stroke-width: 12;
+}
+
+.es-row-end {
+  fill: #fff;
+  stroke: var(--pfad);
+  stroke-width: 3;
+}
+
+.es-row-year {
+  font: 900 14px var(--sans);
+  fill: #fff;
+}
+
+.es-row-arrow {
+  fill: var(--pfad);
+}
+
+.es-row-never {
+  font: 900 14px var(--sans);
+  fill: var(--pfad);
+}
+
+@media (max-width: 47.5rem), (max-aspect-ratio: 4/5) {
+  .es .ms-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 44%) minmax(0, 1fr);
+  }
+
+  .es .es-fig {
+    order: -1;
+  }
+
+  .es .ms-card {
+    gap: 0.55rem;
+  }
+
+  /* Bei den anderen Wegen steht am meisten Text: Die Grafik rückt etwas zusammen. */
+  .es[data-step='3'] .ms-stage {
+    grid-template-rows: minmax(0, 37%) minmax(0, 1fr);
+  }
+
+  .es .ms-meta {
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .es-num-mid {
+    font-size: clamp(1.7rem, 8vw, 2.4rem);
+  }
+
+  .es-others {
+    font-size: 0.92rem;
+    gap: 0.15rem;
+  }
+}
+
+/* Niedrige Handys (etwa 375 × 667): alles etwas kleiner, und der Hinweis zum Dunst fällt weg. */
+@media (max-width: 47.5rem) and (max-height: 44rem) {
+  .es .ms-stage,
+  .es[data-step='3'] .ms-stage {
+    grid-template-rows: minmax(0, 34%) minmax(0, 1fr);
+    gap: 0.4rem;
+    padding-block: 0.8rem;
+  }
+
+  .es .ms-card {
+    gap: 0.4rem;
+  }
+
+  .es .ms-kick {
+    font-size: 0.8rem;
+  }
+
+  .es .ms-num {
+    font-size: 2.1rem;
+  }
+
+  .es .es-num-mid {
+    font-size: 1.6rem;
+  }
+
+  .es .ms-card h2 {
+    font-size: 1.08rem;
+  }
+
+  .es .ms-text,
+  .es .es-others {
+    font-size: 0.85rem;
+  }
+
+  .es .ms-meta {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es .ms-card,
+  .es-tag {
+    transition: none;
+  }
+
+  .es-draw .es-ln {
+    transition: none;
+  }
+}
+
 /* ---------- Foto ansehen (bei Negativbildern) ----------
    Runder Knopf oben rechts auf der Bühne. Antippen: Die Karte fällt mit einer Feder nach
    unten weg, das Foto steht frei, unten eine Leiste mit Ort, einem Satz und der Quelle.
@@ -1944,7 +2285,9 @@ select {
 }
 
 .app[data-screen='money'] .topbar,
-.app[data-screen='money'] .progress {
+.app[data-screen='money'] .progress,
+.app[data-screen='earth'] .topbar,
+.app[data-screen='earth'] .progress {
   transition: opacity 0.45s ease;
 }
 
@@ -3623,5 +3966,67 @@ select {
   .hs-pin,
   .hs-label.is-settled {
     transition: none;
+  }
+
+  .start-card {
+    animation: start-fade 0.6s ease backwards;
+  }
+}
+
+/* Niedrige Handys (etwa 375 × 667) im Geld-Teil: Ring kleiner, Schrift etwas kleiner,
+   damit kein Satz unten abgeschnitten wird. Die Erde hat dafür eigene Regeln (.es). */
+@media (max-width: 47.5rem) and (max-height: 44rem) {
+  .ms-stage {
+    grid-template-rows: minmax(0, 26%) minmax(0, 1fr);
+    gap: 0.4rem;
+    padding-block: 0.8rem;
+  }
+
+  .ms[data-step='5'] .ms-stage {
+    grid-template-rows: minmax(0, 10%) minmax(0, 1fr);
+  }
+
+  .ms[data-step='6'] .ms-stage {
+    grid-template-rows: minmax(0, 22%) minmax(0, 1fr);
+  }
+
+  .ms-card {
+    gap: 0.4rem;
+  }
+
+  .ms-kick {
+    font-size: 0.8rem;
+  }
+
+  .ms-num {
+    font-size: 2rem;
+  }
+
+  .ms-card h2 {
+    font-size: 1.08rem;
+  }
+
+  .ms-text {
+    font-size: 0.85rem;
+  }
+
+  .ms-src {
+    font-size: 0.7rem;
+  }
+
+  .ms-lost {
+    gap: 0.3rem;
+  }
+
+  .ms-lost li {
+    font-size: 0.8rem;
+  }
+
+  .ms-say1 {
+    font-size: 2.4rem;
+  }
+
+  .ms-say2 {
+    font-size: 1.15rem;
   }
 }

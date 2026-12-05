@@ -213,9 +213,12 @@ interface Props {
   /** Foto beim Zähler (wechselt von Besuch zu Besuch). */
   fossil: Photo
   cityName: string
+  /** Mit Schwung aus der Erde-Geschichte hereingescrollt: kurz stillhalten. */
+  settle?: boolean
   /** Meldet den aktuellen Schritt, damit das Foto dahinter wechseln kann. */
   onStep: (step: number) => void
-  onBack: () => void
+  /** Zurück zur Erde: per Knopf, oder `byScroll`, wenn man im ersten Schritt nach oben scrollt. */
+  onBack: (byScroll?: boolean) => void
   onDone: () => void
 }
 
@@ -224,7 +227,7 @@ interface Props {
  * Seite, sondern von Satz zu Satz: Der Satz gibt beim Ziehen etwas nach, dann rastet der nächste
  * ein, und das Ringdiagramm federt in seine neue Form. Überspringen geht nur mit dem Knopf unten.
  */
-export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: Props) {
+export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, onBack, onDone }: Props) {
   const [cur, setCur] = useState(0)
   /** Foto-Ansicht: Die Karte fällt weg, das Negativbild steht frei. */
   const [peek, setPeek] = useState(false)
@@ -238,6 +241,11 @@ export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: 
   const pullRing = useRef<SVGCircleElement>(null)
   const skip = useRef<HTMLSpanElement>(null)
   const engine = useRef<{ go: (dir: -1 | 1) => void; refresh: () => void } | null>(null)
+  const back = useRef(onBack)
+
+  useLayoutEffect(() => {
+    back.current = onBack
+  }, [onBack])
 
   useEffect(() => onStep(cur), [cur, onStep])
 
@@ -384,6 +392,8 @@ export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: 
       if (next < 0 || next > LAST) {
         aim()
         if (next > LAST) shake()
+        // Im ersten Schritt nach oben: ohne Bruch zurück zur Erde-Geschichte.
+        else back.current(true)
         return
       }
       const old = card.current
@@ -450,6 +460,7 @@ export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: 
         },
       },
       reduce,
+      settle ? 900 : 0,
     )
     el.querySelector<HTMLElement>('.ms-stage')?.focus({ preventScroll: true })
     engine.current = {
@@ -466,6 +477,8 @@ export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: 
       window.clearTimeout(ticker)
       input.dispose()
     }
+    // Der Schwung zählt nur beim Öffnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /** Neuer Satz im Dokument: Zähler und Uhrzeit gleich eintragen, nicht erst beim nächsten Bild. */
@@ -586,7 +599,7 @@ export function MoneyStory({ theme, fossil, cityName, onStep, onBack, onDone }: 
 
       <footer className="ms-foot" inert={peek}>
         <div className="ms-foot-start">
-          <button type="button" className="back ms-back" onClick={onBack}>
+          <button type="button" className="back ms-back" onClick={() => onBack()}>
             <span aria-hidden="true">←</span> <span className="ms-back-text">Zurück</span>
           </button>
           <ol className="ms-dots" aria-hidden="true">

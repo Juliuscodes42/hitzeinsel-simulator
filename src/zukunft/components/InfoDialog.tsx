@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { MONEY_PHOTOS, type Theme } from '../data/themes.ts'
+import { MONEY_SHOWN, type Theme } from '../data/themes.ts'
 
 /** Knopf oben rechts: öffnet „So rechnen wir“ mit Methode, Quellen und Bildnachweis. */
 export function InfoButton({ theme }: { theme: Theme }) {
@@ -88,7 +88,7 @@ export function InfoButton({ theme }: { theme: Theme }) {
             was Kohle, Öl und Gas anrichten; das erste wechselt ebenfalls.
           </p>
           <ul className="sources">
-            {[theme.photo, theme.damaged, ...Object.values(MONEY_PHOTOS)].map((p) => (
+            {[theme.photo, theme.damaged, ...MONEY_SHOWN].map((p) => (
               <li key={p.file}>
                 {p.place}:{' '}
                 <a href={p.url} target="_blank" rel="noreferrer">

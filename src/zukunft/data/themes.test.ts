@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOSSIL_PHOTOS, MONEY_PHOTOS, nextTheme, pickFossil, pickTheme, rememberTheme, THEMES } from './themes.ts'
+import { FOSSIL_PHOTOS, MONEY_PHOTOS, MONEY_SHOWN, nextTheme, pickFossil, pickTheme, rememberTheme, THEMES } from './themes.ts'
 
 function memoryStore(initial: Record<string, string> = {}) {
   const data = { ...initial }
@@ -84,5 +84,12 @@ describe('Motive', () => {
     for (const except of FOSSIL_PHOTOS) {
       for (const r of [0, 0.5, 0.999]) expect(pickFossil(() => r, except)).not.toBe(except)
     }
+  })
+
+  it('zeigt beim Zähler eine Raffinerie, die Gasfackel kommt danach immer', () => {
+    expect(FOSSIL_PHOTOS).toEqual([MONEY_PHOTOS.tuerkei, MONEY_PHOTOS.raffinerie])
+    expect(FOSSIL_PHOTOS).not.toContain(MONEY_PHOTOS.gasfackel)
+    expect(MONEY_SHOWN).toContain(MONEY_PHOTOS.gasfackel)
+    expect(new Set(MONEY_SHOWN).size).toBe(MONEY_SHOWN.length)
   })
 })
