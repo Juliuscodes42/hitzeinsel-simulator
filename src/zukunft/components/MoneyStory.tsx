@@ -503,7 +503,8 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
         <p className={`ms-mini${cur > 0 ? ' is-on' : ''}`} aria-hidden="true">
           <span className="ms-live" />
           <span>
-            <b data-mini>0 $</b> in Kohle, Öl und Gas, seit du hier bist
+            <b data-mini>0 $</b>
+            <span className="ms-mini-rest"> in Kohle, Öl und Gas, seit du hier bist</span>
           </span>
         </p>
       </header>
@@ -546,48 +547,51 @@ export function MoneyStory({ theme, fossil, cityName, settle = false, onStep, on
 
         <div className="ms-viz" aria-hidden="true">
           <svg ref={chart} viewBox="-270 -270 540 540">
-            <g data-part="ripples" />
-            <g data-part="clock">
-              <circle className="ms-clock-track" r={CLOCK_R} />
-              <circle data-part="clock-arc" className="ms-clock-arc" r={CLOCK_R} transform="rotate(-90)" />
-            </g>
-            <g data-part="donut">
-              <circle data-part="damage" className="ms-damage-disc" r="0" />
-              <text data-part="t-damage" className="ms-label ms-label-damage" x="0" y="232">
-                6,7 Billionen $ Schäden
-              </text>
-              <circle className="ms-ring-track" r={R_MID} />
-              <path data-part="green" className="ms-green" />
-              <path data-part="slot" className="ms-slot" d={ringPath(ANGLE_CLEAN + 0.8, 360 - 0.8)} />
-              <text data-part="t-green" className="ms-label" x={gx} y={gy}>
-                2,2
-              </text>
-              <text data-part="t-slot" className="ms-label ms-label-light" x={sx} y={sy}>
-                2,3
-              </text>
-              <text data-part="t-rest" className="ms-label ms-label-light" x={rx} y={ry}>
-                0,5
-              </text>
-              <g data-part="piece">
-                <path data-part="piece-path" d={ringPath(ANGLE_CLEAN + 0.8, ANGLE_CLEAN + ANGLE_FOSSIL - 0.8)} />
-                <text className="ms-label" x={px} y={py}>
-                  1,8
-                </text>
+            {/* Auf dem Handy wird alles um die Mitte vergrößert (CSS), der Rand des Bildes ist dort Luft. */}
+            <g className="ms-zoom">
+              <g data-part="ripples" />
+              <g data-part="clock">
+                <circle className="ms-clock-track" r={CLOCK_R} />
+                <circle data-part="clock-arc" className="ms-clock-arc" r={CLOCK_R} transform="rotate(-90)" />
               </g>
-            </g>
-            {center && (
-              <g key={cur} className="ms-center">
-                <text className={`ms-big${center.tone ? ` ms-${center.tone}` : ''}`} y="-6" style={{ fontSize: center.size }}>
-                  {center.big}
+              <g data-part="donut">
+                <circle data-part="damage" className="ms-damage-disc" r="0" />
+                <text data-part="t-damage" className="ms-label ms-label-damage" x="0" y="232">
+                  6,7 Billionen $ Schäden
                 </text>
-                <text className="ms-small" y="30">
-                  {center.lines[0]}
+                <circle className="ms-ring-track" r={R_MID} />
+                <path data-part="green" className="ms-green" />
+                <path data-part="slot" className="ms-slot" d={ringPath(ANGLE_CLEAN + 0.8, 360 - 0.8)} />
+                <text data-part="t-green" className="ms-label" x={gx} y={gy}>
+                  2,2
                 </text>
-                <text className="ms-small" y="52">
-                  {center.lines[1]}
+                <text data-part="t-slot" className="ms-label ms-label-light" x={sx} y={sy}>
+                  2,3
                 </text>
+                <text data-part="t-rest" className="ms-label ms-label-light" x={rx} y={ry}>
+                  0,5
+                </text>
+                <g data-part="piece">
+                  <path data-part="piece-path" d={ringPath(ANGLE_CLEAN + 0.8, ANGLE_CLEAN + ANGLE_FOSSIL - 0.8)} />
+                  <text className="ms-label" x={px} y={py}>
+                    1,8
+                  </text>
+                </g>
               </g>
-            )}
+              {center && (
+                <g key={cur} className="ms-center">
+                  <text className={`ms-big${center.tone ? ` ms-${center.tone}` : ''}`} y="-6" style={{ fontSize: center.size }}>
+                    {center.big}
+                  </text>
+                  <text className="ms-small" y="30">
+                    {center.lines[0]}
+                  </text>
+                  <text className="ms-small" y="30" dy="1.3em">
+                    {center.lines[1]}
+                  </text>
+                </g>
+              )}
+            </g>
           </svg>
           <ul className="ms-legend">
             {LEGEND.filter((l) => l.steps.includes(cur)).map((l) => (

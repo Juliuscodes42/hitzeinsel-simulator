@@ -45,7 +45,11 @@ const STEPS = ['Ort', 'Welt', 'Erde', 'Dein Ort'] as const
  * Wechsel zwischen den Fragen: Die neue Frage federt von unten herein, die alte rutscht nach
  * oben weg; zurück geht es andersherum (siehe ::view-transition im CSS).
  * Ohne View Transitions oder mit „Bewegung reduzieren“ wechselt es einfach.
+ * Die Namen für den Wechsel gelten nur, solange `data-richtung` gesetzt ist: Ein Element mit
+ * Namen schneidet das Milchglas darin vom Foto ab, und es würde nichts mehr weichgezeichnet.
  */
+let lastTransition: ViewTransition | undefined
+
 function switchQuestion(dir: 1 | -1, update: () => void, after?: () => void) {
   const run = () => {
     flushSync(update)
@@ -58,9 +62,14 @@ function switchQuestion(dir: 1 | -1, update: () => void, after?: () => void) {
   const root = document.documentElement
   root.dataset.richtung = dir > 0 ? 'vor' : 'zurueck'
   const t = document.startViewTransition(run)
+  lastTransition = t
   // Kommt der nächste Wechsel, bevor dieser fertig ist, wird er übersprungen: kein Fehler.
   t.ready.catch(() => {})
-  t.finished.finally(() => delete root.dataset.richtung).catch(() => {})
+  t.finished
+    .finally(() => {
+      if (lastTransition === t) delete root.dataset.richtung
+    })
+    .catch(() => {})
 }
 
 /** „10 bis 20 Hitzetage im Jahr.“ – vom schnellsten Klimaschutz bis „weiter wie bisher“. */

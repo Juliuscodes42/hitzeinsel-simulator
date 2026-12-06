@@ -312,24 +312,26 @@ select {
 
 /* ---------- Wechsel zwischen den Fragen (View Transitions) ----------
    Jede Frage hat ihren eigenen Namen. So ist die alte nur ein Bild, das wegrutscht, und die
-   neue federt herein, ohne dass eins auf die Größe des anderen gezogen wird. */
-.app[data-screen='question'][data-step='0'] .stage {
+   neue federt herein, ohne dass eins auf die Größe des anderen gezogen wird.
+   Die Namen gelten nur während des Wechsels (data-richtung): Ein Element mit Namen trennt das
+   Milchglas darin vom Foto, und der Weichzeichner hätte nichts mehr zum Weichzeichnen. */
+:root[data-richtung] .app[data-screen='question'][data-step='0'] .stage {
   view-transition-name: frage-1;
 }
 
-.app[data-screen='question'][data-step='1'] .stage {
+:root[data-richtung] .app[data-screen='question'][data-step='1'] .stage {
   view-transition-name: frage-2;
 }
 
-.app[data-screen='earth'] .ms {
+:root[data-richtung] .app[data-screen='earth'] .ms {
   view-transition-name: frage-3;
 }
 
-.app[data-screen='money'] .ms {
+:root[data-richtung] .app[data-screen='money'] .ms {
   view-transition-name: geld;
 }
 
-.app[data-screen='result'] .result {
+:root[data-richtung] .app[data-screen='result'] .result {
   view-transition-name: frage-4;
 }
 
@@ -339,7 +341,7 @@ select {
   view-transition-class: frage;
 }
 
-.progress {
+:root[data-richtung] .progress {
   view-transition-name: fortschritt;
 }
 
@@ -1243,10 +1245,12 @@ select {
 
 /* ---------- Kann sich die Welt das leisten? ---------- */
 
-/* Eine feste Bildschirmseite: Gescrollt wird nicht die Seite, sondern von Satz zu Satz. */
+/* Eine feste Bildschirmseite: Gescrollt wird nicht die Seite, sondern von Satz zu Satz.
+   dvh: Blendet das Handy die Adressleiste aus, wächst die Seite mit, unten bleibt keine Lücke. */
 .app[data-screen='money'],
 .app[data-screen='earth'] {
   height: 100svh;
+  height: 100dvh;
   min-height: 0;
   overflow: hidden;
 }
@@ -2147,7 +2151,7 @@ select {
 @media (max-width: 47.5rem), (max-aspect-ratio: 4/5) {
   .es .ms-stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 44%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 47%) minmax(min-content, 1fr);
   }
 
   .es .es-fig {
@@ -2160,12 +2164,12 @@ select {
 
   /* Bei den anderen Wegen steht am meisten Text: Die Grafik rückt etwas zusammen. */
   .es[data-step='3'] .ms-stage {
-    grid-template-rows: minmax(0, 37%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 42%) minmax(min-content, 1fr);
   }
 
+  /* Der Hinweis zum Dunst steht auch unter „Kurve genau ansehen“; auf dem Handy bekommt die Kurve den Platz. */
   .es .ms-meta {
-    font-size: 0.82rem;
-    line-height: 1.4;
+    display: none;
   }
 
   .es-num-mid {
@@ -2178,11 +2182,11 @@ select {
   }
 }
 
-/* Niedrige Handys (etwa 375 × 667): alles etwas kleiner, und der Hinweis zum Dunst fällt weg. */
+/* Niedrige Handys (etwa 375 × 667): alles etwas kleiner. */
 @media (max-width: 47.5rem) and (max-height: 44rem) {
   .es .ms-stage,
   .es[data-step='3'] .ms-stage {
-    grid-template-rows: minmax(0, 34%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 34%) minmax(min-content, 1fr);
     gap: 0.4rem;
     padding-block: 0.8rem;
   }
@@ -2210,10 +2214,6 @@ select {
   .es .ms-text,
   .es .es-others {
     font-size: 0.85rem;
-  }
-
-  .es .ms-meta {
-    display: none;
   }
 }
 
@@ -2386,11 +2386,15 @@ select {
   outline-offset: 2px;
 }
 
+/* Mittig über left/right und margin auto, nicht über translate: Das kennen manche Handy-Browser
+   noch nicht, dann hing die Leiste halb aus dem Bild. */
 .ms-peek-bar {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   width: min(44rem, calc(100% - 1.5rem));
+  margin-inline: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2402,7 +2406,6 @@ select {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   cursor: auto;
-  translate: -50% 0;
   transform: translateY(calc(100% + 2rem));
   opacity: 0;
   transition:
@@ -2457,27 +2460,67 @@ select {
 
 /* Handy und hohe Fenster: Diagramm oben, Satz darunter */
 @media (max-width: 47.5rem), (max-aspect-ratio: 4/5) {
+  /* Von oben nach unten: Frage, Karte, Bildnachweis, Fußleiste. Der Knopf zur nächsten Frage
+     sitzt unten am Rand, mit demselben Abstand wie an den Seiten. */
   .ms {
     gap: 0.5rem;
     padding-inline: max(0.75rem, env(safe-area-inset-left, 0px));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
   }
 
   .ms-top {
-    min-height: 0;
+    display: contents;
   }
 
   .ms-kicker {
+    grid-row: 1;
     font-size: 0.85rem;
+    transition: opacity 0.45s ease;
   }
 
+  .ms-stage {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .ms-credit {
+    grid-row: 3;
+    margin-top: -0.25rem;
+  }
+
+  .ms-foot {
+    grid-row: 4;
+  }
+
+  /* Der kleine Zähler steht oben links auf der Karte, gegenüber dem Fotoknopf, nur mit der Zahl.
+     So braucht er keine eigene Zeile, und der Ring bekommt den Platz. */
   .ms-mini {
-    margin: 0;
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    justify-self: start;
+    position: relative;
+    z-index: 3;
+    margin: 0.95rem 0 0 0.75rem;
     font-size: 0.8rem;
+  }
+
+  .ms-mini-rest {
+    display: none;
+  }
+
+  .ms.is-peeking .ms-kicker,
+  .ms.is-peeking .ms-mini {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s 0.35s;
   }
 
   .ms-stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 42%) minmax(min-content, 1fr);
     align-items: stretch;
     gap: 0.6rem;
     padding: 1rem 1.1rem 1.1rem;
@@ -2485,16 +2528,25 @@ select {
   }
 
   .ms[data-step='5'] .ms-stage {
-    grid-template-rows: minmax(0, 14%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 14%) minmax(min-content, 1fr);
   }
 
   .ms[data-step='6'] .ms-stage {
-    grid-template-rows: minmax(0, 30%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 40%) minmax(min-content, 1fr);
   }
 
   .ms-viz {
     order: -1;
     grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* Der Ring füllt sein Feld: Nur nach links (dorthin fliegt das fossile Stück) ist Platz genug. */
+  .ms-zoom {
+    transform: scale(1.25);
+  }
+
+  .ms-small {
+    font-size: 23px;
   }
 
   .ms-legend {
@@ -3489,7 +3541,8 @@ select {
   margin: 0;
   padding: 0;
   list-style: none;
-  translate: 0 -50%;
+  /* transform statt translate: Manche Handy-Browser kennen translate noch nicht. */
+  transform: translateY(-50%);
 }
 
 .fn-dots li {
@@ -4015,17 +4068,17 @@ select {
    damit kein Satz unten abgeschnitten wird. Die Erde hat dafür eigene Regeln (.es). */
 @media (max-width: 47.5rem) and (max-height: 44rem) {
   .ms-stage {
-    grid-template-rows: minmax(0, 26%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 26%) minmax(min-content, 1fr);
     gap: 0.4rem;
     padding-block: 0.8rem;
   }
 
   .ms[data-step='5'] .ms-stage {
-    grid-template-rows: minmax(0, 10%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 10%) minmax(min-content, 1fr);
   }
 
   .ms[data-step='6'] .ms-stage {
-    grid-template-rows: minmax(0, 22%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 22%) minmax(min-content, 1fr);
   }
 
   .ms-card {

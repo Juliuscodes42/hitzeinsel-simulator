@@ -1,4 +1,5 @@
 import { type ReactNode, type RefObject, useId } from 'react'
+import { createPortal } from 'react-dom'
 
 interface Props {
   /** Zum Öffnen von außen: `ref.current.showModal()`. */
@@ -9,10 +10,14 @@ interface Props {
   children: ReactNode
 }
 
-/** Fenster über der Seite, mit Überschrift und Schließen-Knopf. Ein Klick daneben schließt es auch. */
+/**
+ * Fenster über der Seite, mit Überschrift und Schließen-Knopf. Ein Klick daneben schließt es auch.
+ * Es hängt direkt am <body>: So erbt es keine Farben der Milchglas-Bühne (dort ist Schrift weiß)
+ * und hat helle oder dunkle Farben wie das Gerät.
+ */
 export function Dialog({ ref, title, className, children }: Props) {
   const titleId = useId()
-  return (
+  return createPortal(
     <dialog
       ref={ref}
       className={className ? `info-dialog ${className}` : 'info-dialog'}
@@ -30,6 +35,7 @@ export function Dialog({ ref, title, className, children }: Props) {
         </div>
         {children}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

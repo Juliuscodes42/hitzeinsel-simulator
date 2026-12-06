@@ -84,7 +84,15 @@ function stepContent(step: number, s: StoryData): ReactNode {
           <p className="ms-src">Übereinkommen von Paris 2015; Weltklimarat IPCC 2021</p>
         </>
       )
-    case 2:
+    case 2: {
+      // Gerundet können Werte gleich sein; dann nicht „zwischen 1,8 °C und 1,8 °C“ schreiben.
+      const range = deg(f.low) !== deg(f.high)
+      const peakYear = Math.round(f.peakYear / 5) * 5
+      const peak = !peaksEarly(f)
+        ? null
+        : deg(f.peak) === deg(f.end)
+          ? `Am wärmsten wird es um ${peakYear}, danach sinkt es wieder ein wenig.`
+          : `Am wärmsten wird es um ${peakYear} mit ${deg(f.peak)}, danach sinkt es wieder.`
       return (
         <>
           <p className={`ms-kick es-kick path-${s.chosen.id}`}>Dein Weg: {s.chosen.name}</p>
@@ -92,13 +100,20 @@ function stepContent(step: number, s: StoryData): ReactNode {
             <RollingNumber value={f.end} from={WARMING_2024} format={deg} />
           </p>
           <h2>So warm wird die Erde bis 2100.</h2>
-          <p className="ms-text">
-            Wahrscheinlich zwischen <b>{deg(f.low)}</b> und <b>{deg(f.high)}</b>. Das zeigt die helle Fläche.
-            {peaksEarly(f) &&
-              ` Am wärmsten wird es um ${Math.round(f.peakYear / 5) * 5} mit ${deg(f.peak)}, danach sinkt es wieder.`}
-          </p>
+          {(range || peak) && (
+            <p className="ms-text">
+              {range && (
+                <>
+                  Wahrscheinlich zwischen <b>{deg(f.low)}</b> und <b>{deg(f.high)}</b>. Das zeigt die helle Fläche.
+                </>
+              )}
+              {range && peak && ' '}
+              {peak}
+            </p>
+          )}
         </>
       )
+    }
     case 3:
       return (
         <>
