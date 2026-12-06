@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { type CityHit, EXAMPLE_CITIES, searchCities } from '../data/cities.ts'
-import { calm } from './device.ts'
+import { calm, coarse } from './device.ts'
 
 export type CitySelection = { kind: 'example'; id: string } | { kind: 'live'; hit: CityHit }
 
@@ -40,6 +40,8 @@ export function CityPicker({ selected, onSelect, busy }: Props) {
   async function search(event: FormEvent) {
     event.preventDefault()
     if (query.trim().length < 2) return
+    // Auf dem Handy die Tastatur schließen, sonst verdeckt sie die Treffer.
+    if (coarse()) (document.activeElement as HTMLElement | null)?.blur()
     setSearching(true)
     setError(null)
     try {
